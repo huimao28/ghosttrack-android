@@ -1,14 +1,17 @@
 package com.huimao.ghosttrack.ui.username
 
 import android.app.Application
+import android.content.ClipData
 import android.content.Intent
 import android.os.SystemClock
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -22,6 +25,7 @@ import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Help
+import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Stop
@@ -30,6 +34,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.TextButton
@@ -42,11 +47,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
@@ -66,7 +73,9 @@ import com.huimao.ghosttrack.data.username.csvReport
 import com.huimao.ghosttrack.data.username.foundLinks
 import com.huimao.ghosttrack.data.username.jsonReport
 import com.huimao.ghosttrack.data.username.textReport
+import com.huimao.ghosttrack.data.username.PosterArtifact
 import com.huimao.ghosttrack.data.username.UsernameChecker
+import com.huimao.ghosttrack.data.username.UsernamePoster
 import com.huimao.ghosttrack.data.username.UsernameSite
 import com.huimao.ghosttrack.data.username.UsernameSiteLoader
 import com.huimao.ghosttrack.ui.components.openUrl
@@ -238,7 +247,19 @@ fun UsernameScreen(
     val state = vm.uiState
     val context = LocalContext.current
     val clipboard = LocalClipboardManager.current
+    val uiScope = rememberCoroutineScope()
     var pendingExport by remember { mutableStateOf("") }
+    var poster by remember { mutableStateOf<PosterArtifact?>(null) }
+    val posterLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("image/png"),
+    ) { uri ->
+        val source = poster?.file ?: return@rememberLauncherForActivityResult
+        uri?.let { target ->
+            context.contentResolver.openOutputStream(target)?.use { output ->
+                source.inputStream().use { input -> input.copyTo(output) }
+            }
+        }
+    }
     val csvLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.CreateDocument("text/csv"),
     ) { uri ->
@@ -254,6 +275,43 @@ fun UsernameScreen(
         state.results.filter { it.status == CheckStatus.FOUND }
     } else {
         state.results
+    }
+
+    poster?.let { artifact ->
+        AlertDialog(
+            onDismissRequest = {
+                artifact.bitmap.recycle()
+                poster = null
+            },
+            title = { Text(stringResource(R.string.username_poster_preview)) },
+            text = {
+                Image(
+                    bitmap = artifact.bitmap.asImageBitmap(),
+                    contentDescription = stringResource(R.string.username_poster_preview),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .aspectRatio(3f / 4f),
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    val intent = Intent(Intent.ACTION_SEND).apply {
+                        type = "image/png"
+                        putExtra(Intent.EXTRA_STREAM, artifact.uri)
+                        clipData = ClipData.newUri(context.contentResolver, "GhostTrack poster", artifact.uri)
+                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    }
+                    context.startActivity(
+                        Intent.createChooser(intent, context.getString(R.string.username_poster_share)),
+                    )
+                }) { Text(stringResource(R.string.username_poster_share)) }
+            },
+            dismissButton = {
+                TextButton(onClick = {
+                    posterLauncher.launch("ghosttrack_${state.searchedName}.png")
+                }) { Text(stringResource(R.string.username_poster_save)) }
+            },
+        )
     }
 
     Scaffold(
@@ -362,6 +420,22 @@ fun UsernameScreen(
                 ) {
                     item {
                         Button(onClick = {
+                            uiScope.launch {
+                                poster = withContext(Dispatchers.Default) {
+                                    UsernamePoster.create(
+                                        context = context,
+                                        username = state.searchedName,
+                                        results = state.results,
+                                    )
+                                }
+                            }
+                        }) {
+                            Icon(Icons.Filled.Image, contentDescription = null)
+                            Text(stringResource(R.string.username_poster))
+                        }
+                    }
+                    item {
+                        OutlinedButton(onClick = {
                             val report = textReport(
                                 state.searchedName,
                                 state.searchedCategory,
