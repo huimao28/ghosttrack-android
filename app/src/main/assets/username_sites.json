@@ -1,0 +1,92 @@
+[
+  {
+    "name": "GitHub",
+    "category": "developer",
+    "urlTemplate": "https://api.github.com/users/{}",
+    "strategy": { "type": "status_code" }
+  },
+  {
+    "name": "X",
+    "category": "social",
+    "urlTemplate": "https://x.com/{}",
+    "strategy": { "type": "status_code" }
+  },
+  {
+    "name": "Instagram",
+    "category": "social",
+    "urlTemplate": "https://www.instagram.com/{}/",
+    "strategy": { "type": "redirect_markers", "markers": ["accounts/login"] }
+  },
+  {
+    "name": "TikTok",
+    "category": "social",
+    "urlTemplate": "https://www.tiktok.com/@{}",
+    "strategy": { "type": "missing_markers", "markers": ["\"statusCode\":10221"] }
+  },
+  {
+    "name": "YouTube",
+    "category": "video",
+    "urlTemplate": "https://www.youtube.com/@{}",
+    "strategy": { "type": "status_code" }
+  },
+  {
+    "name": "Facebook",
+    "category": "social",
+    "urlTemplate": "https://www.facebook.com/{}",
+    "strategy": { "type": "redirect_markers", "markers": ["/login", "login.php"] }
+  },
+  {
+    "name": "Snapchat",
+    "category": "social",
+    "urlTemplate": "https://www.snapchat.com/@{}",
+    "strategy": { "type": "status_code" }
+  },
+  {
+    "name": "Telegram",
+    "category": "messaging",
+    "urlTemplate": "https://t.me/{}",
+    "strategy": { "type": "missing_markers", "markers": ["Telegram: Contact @"] }
+  },
+  {
+    "name": "Pinterest",
+    "category": "social",
+    "urlTemplate": "https://www.pinterest.com/{}/",
+    "strategy": { "type": "missing_markers", "markers": ["User not found"] }
+  },
+  {
+    "name": "Tumblr",
+    "category": "blogging",
+    "urlTemplate": "https://www.tumblr.com/{}",
+    "strategy": { "type": "status_code" }
+  },
+  {
+    "name": "Dribbble",
+    "category": "design",
+    "urlTemplate": "https://www.dribbble.com/{}",
+    "strategy": { "type": "status_code" }
+  },
+  {
+    "name": "SoundCloud",
+    "category": "audio",
+    "urlTemplate": "https://soundcloud.com/{}",
+    "strategy": { "type": "status_code" }
+  },
+  {
+    "name": "Quora",
+    "category": "knowledge",
+    "urlTemplate": "https://www.quora.com/profile/{}",
+    "strategy": { "type": "status_code" }
+  },
+  {
+    "name": "Behance",
+    "category": "design",
+    "urlTemplate": "https://www.behance.net/{}",
+    "strategy": { "type": "status_code" }
+  },
+  {
+    "name": "LinkedIn",
+    "category": "professional",
+    "urlTemplate": "https://www.linkedin.com/in/{}",
+    "strategy": { "type": "status_code" }
+  }
+]

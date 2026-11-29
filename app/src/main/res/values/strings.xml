@@ -128,6 +128,9 @@
     <string name="username_hint">用户名</string>
     <string name="username_placeholder">如 johndoe123</string>
     <string name="username_search">搜索</string>
+    <string name="username_stop">停止</string>
+    <string name="username_filter_all">全部</string>
+    <string name="username_filter_found">已找到 %1$d</string>
     <string name="username_found">找到 %1$d 个</string>
     <string name="username_empty">在 %1$d 个站点并发检查用户名是否存在。\n「未知」表示该站点拦截了自动请求（如反爬），可点进链接手动确认。</string>
     <string name="status_found">存在</string>

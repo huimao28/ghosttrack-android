@@ -36,6 +36,8 @@ data class UsernameSite(
     /** '{}' 会被替换为用户名 */
     val urlTemplate: String,
     val strategy: CheckStrategy,
+    /** Stable, non-localized category identifier from username_sites.json. */
+    val category: String = "uncategorized",
 )
 
 data class SiteResult(
@@ -46,38 +48,30 @@ data class SiteResult(
     val note: String = "",
 )
 
-val USERNAME_SITES: List<UsernameSite> = listOf(
-    UsernameSite("GitHub", "https://api.github.com/users/{}", CheckStrategy.StatusCode),
-    UsernameSite("X", "https://x.com/{}", CheckStrategy.StatusCode),
-    UsernameSite(
-        "Instagram", "https://www.instagram.com/{}/",
-        CheckStrategy.RedirectMarkers(listOf("accounts/login")),
-    ),
-    UsernameSite(
-        "TikTok", "https://www.tiktok.com/@{}",
-        CheckStrategy.MissingMarkers(listOf("\"statusCode\":10221")),
-    ),
-    UsernameSite("YouTube", "https://www.youtube.com/@{}", CheckStrategy.StatusCode),
-    UsernameSite(
-        "Facebook", "https://www.facebook.com/{}",
-        CheckStrategy.RedirectMarkers(listOf("/login", "login.php")),
-    ),
-    UsernameSite("Snapchat", "https://www.snapchat.com/@{}", CheckStrategy.StatusCode),
-    UsernameSite(
-        "Telegram", "https://t.me/{}",
-        CheckStrategy.MissingMarkers(listOf("Telegram: Contact @")),
-    ),
-    UsernameSite(
-        "Pinterest", "https://www.pinterest.com/{}/",
-        CheckStrategy.MissingMarkers(listOf("User not found")),
-    ),
-    UsernameSite("Tumblr", "https://www.tumblr.com/{}", CheckStrategy.StatusCode),
-    UsernameSite("Dribbble", "https://www.dribbble.com/{}", CheckStrategy.StatusCode),
-    UsernameSite("SoundCloud", "https://soundcloud.com/{}", CheckStrategy.StatusCode),
-    UsernameSite("Quora", "https://www.quora.com/profile/{}", CheckStrategy.StatusCode),
-    UsernameSite("Behance", "https://www.behance.net/{}", CheckStrategy.StatusCode),
-    UsernameSite("LinkedIn", "https://www.linkedin.com/in/{}", CheckStrategy.StatusCode),
+/**
+ * Last-known-good catalogue used only when the packaged asset cannot be read or validated.
+ * Keeping the fallback preserves search behavior even if an APK is packaged incorrectly.
+ */
+internal val FALLBACK_USERNAME_SITES: List<UsernameSite> = listOf(
+    UsernameSite("GitHub", "https://api.github.com/users/{}", CheckStrategy.StatusCode, "developer"),
+    UsernameSite("X", "https://x.com/{}", CheckStrategy.StatusCode, "social"),
+    UsernameSite("Instagram", "https://www.instagram.com/{}/", CheckStrategy.RedirectMarkers(listOf("accounts/login")), "social"),
+    UsernameSite("TikTok", "https://www.tiktok.com/@{}", CheckStrategy.MissingMarkers(listOf("\"statusCode\":10221")), "social"),
+    UsernameSite("YouTube", "https://www.youtube.com/@{}", CheckStrategy.StatusCode, "video"),
+    UsernameSite("Facebook", "https://www.facebook.com/{}", CheckStrategy.RedirectMarkers(listOf("/login", "login.php")), "social"),
+    UsernameSite("Snapchat", "https://www.snapchat.com/@{}", CheckStrategy.StatusCode, "social"),
+    UsernameSite("Telegram", "https://t.me/{}", CheckStrategy.MissingMarkers(listOf("Telegram: Contact @")), "messaging"),
+    UsernameSite("Pinterest", "https://www.pinterest.com/{}/", CheckStrategy.MissingMarkers(listOf("User not found")), "social"),
+    UsernameSite("Tumblr", "https://www.tumblr.com/{}", CheckStrategy.StatusCode, "blogging"),
+    UsernameSite("Dribbble", "https://www.dribbble.com/{}", CheckStrategy.StatusCode, "design"),
+    UsernameSite("SoundCloud", "https://soundcloud.com/{}", CheckStrategy.StatusCode, "audio"),
+    UsernameSite("Quora", "https://www.quora.com/profile/{}", CheckStrategy.StatusCode, "knowledge"),
+    UsernameSite("Behance", "https://www.behance.net/{}", CheckStrategy.StatusCode, "design"),
+    UsernameSite("LinkedIn", "https://www.linkedin.com/in/{}", CheckStrategy.StatusCode, "professional"),
 )
+
+/** Asset-backed catalogue; transparently falls back to the last-known-good definitions. */
+val USERNAME_SITES: List<UsernameSite> = UsernameSiteLoader.loadBundled()
 
 /**
  * 纯判定逻辑（无网络），可单元测试。

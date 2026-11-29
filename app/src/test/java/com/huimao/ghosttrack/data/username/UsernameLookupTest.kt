@@ -1,7 +1,10 @@
 package com.huimao.ghosttrack.data.username
 
+import java.io.ByteArrayInputStream
+import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Assert.fail
 import org.junit.Test
 
 class UsernameLookupTest {
@@ -129,6 +132,68 @@ class UsernameLookupTest {
         USERNAME_SITES.forEach { site ->
             assertTrue("${site.name} 模板缺少 {}", site.urlTemplate.contains("{}"))
             assertTrue("${site.name} 模板不是 https", site.urlTemplate.startsWith("https://"))
+            assertTrue("${site.name} 分类为空", site.category.isNotBlank())
+        }
+    }
+
+    @Test
+    fun `asset catalogue parses to the existing 15 sites`() {
+        val asset = File("src/main/assets/username_sites.json").readText()
+        val parsed = UsernameSiteLoader.parse(asset)
+
+        assertEquals(15, parsed.size)
+        assertEquals(FALLBACK_USERNAME_SITES, parsed)
+    }
+
+    @Test
+    fun `invalid document falls back atomically`() {
+        val sentinel = listOf(statusSite)
+        val loaded = UsernameSiteLoader.load(
+            openStream = { ByteArrayInputStream("not json".toByteArray()) },
+            fallback = sentinel,
+        )
+
+        assertEquals(sentinel, loaded)
+    }
+
+    @Test
+    fun `catalogue rejects invalid templates and duplicate names`() {
+        val invalidTemplate = """[
+            {"name":"Site","category":"social","urlTemplate":"http://example.com/user",
+             "strategy":{"type":"status_code"}}
+        ]"""
+        assertParseFails(invalidTemplate)
+
+        val duplicates = """[
+            {"name":"Site","category":"social","urlTemplate":"https://a.example/{}",
+             "strategy":{"type":"status_code"}},
+            {"name":"Site","category":"social","urlTemplate":"https://b.example/{}",
+             "strategy":{"type":"status_code"}}
+        ]"""
+        assertParseFails(duplicates)
+    }
+
+    @Test
+    fun `catalogue rejects unknown strategy and empty markers`() {
+        val unknown = """[
+            {"name":"Site","category":"social","urlTemplate":"https://example.com/{}",
+             "strategy":{"type":"magic"}}
+        ]"""
+        assertParseFails(unknown)
+
+        val emptyMarkers = """[
+            {"name":"Site","category":"social","urlTemplate":"https://example.com/{}",
+             "strategy":{"type":"missing_markers","markers":[]}}
+        ]"""
+        assertParseFails(emptyMarkers)
+    }
+
+    private fun assertParseFails(content: String) {
+        try {
+            UsernameSiteLoader.parse(content)
+            fail("Expected site catalogue parsing to fail")
+        } catch (_: Exception) {
+            // Expected: malformed catalogues must never be partially accepted.
         }
     }
 }

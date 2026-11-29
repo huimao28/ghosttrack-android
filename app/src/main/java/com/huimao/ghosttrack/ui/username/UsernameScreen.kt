@@ -16,8 +16,10 @@ import androidx.compose.material.icons.filled.Cancel
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Help
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.ListItem
@@ -49,10 +51,12 @@ import com.huimao.ghosttrack.data.username.UsernameChecker
 import com.huimao.ghosttrack.ui.components.openUrl
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.util.Collections
 
 data class UsernameUiState(
     val searching: Boolean = false,
@@ -68,6 +72,7 @@ class UsernameViewModel : ViewModel() {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val checker = UsernameChecker()
+    private var searchJob: Job? = null
     private val siteOrder: Map<String, Int> =
         USERNAME_SITES.withIndex().associate { (i, s) -> s.name to i }
 
@@ -75,13 +80,14 @@ class UsernameViewModel : ViewModel() {
         val name = username.trim()
         if (name.isEmpty() || uiState.searching) return
         uiState = UsernameUiState(searching = true, searchedName = name)
-        scope.launch {
+        searchJob = scope.launch {
             // 结果批量刷新（最多每 400ms 一次），避免连续重组造成卡顿
-            val collected = mutableListOf<SiteResult>()
+            val collected = Collections.synchronizedList(mutableListOf<SiteResult>())
             var lastEmit = 0L
             suspend fun emit() {
-                val sorted = collected.sortedBy { siteOrder[it.site.name] ?: Int.MAX_VALUE }
-                uiState = uiState.copy(done = collected.size, results = sorted)
+                val snapshot = synchronized(collected) { collected.toList() }
+                val sorted = snapshot.sortedBy { siteOrder[it.site.name] ?: Int.MAX_VALUE }
+                uiState = uiState.copy(done = snapshot.size, results = sorted)
             }
             withContext(Dispatchers.IO) {
                 checker.checkAll(name) { result ->
@@ -93,9 +99,16 @@ class UsernameViewModel : ViewModel() {
                     }
                 }
             }
-            val sorted = collected.sortedBy { siteOrder[it.site.name] ?: Int.MAX_VALUE }
-            uiState = uiState.copy(searching = false, done = collected.size, results = sorted)
+            val snapshot = synchronized(collected) { collected.toList() }
+            val sorted = snapshot.sortedBy { siteOrder[it.site.name] ?: Int.MAX_VALUE }
+            uiState = uiState.copy(searching = false, done = snapshot.size, results = sorted)
         }
+    }
+
+    fun cancelSearch() {
+        searchJob?.cancel()
+        searchJob = null
+        uiState = uiState.copy(searching = false)
     }
 
     override fun onCleared() {
@@ -132,9 +145,15 @@ fun UsernameScreen(
     vm: UsernameViewModel = viewModel(),
 ) {
     var input by rememberSaveable { mutableStateOf("") }
+    var foundOnly by rememberSaveable { mutableStateOf(false) }
     val state = vm.uiState
     val context = LocalContext.current
     val foundCount = state.results.count { it.status == CheckStatus.FOUND }
+    val visibleResults = if (foundOnly) {
+        state.results.filter { it.status == CheckStatus.FOUND }
+    } else {
+        state.results
+    }
 
     Scaffold(
         topBar = { TopAppBar(title = { Text(stringResource(R.string.username_title)) }) },
@@ -162,11 +181,21 @@ fun UsernameScreen(
                     modifier = Modifier.weight(1f),
                 )
                 Button(
-                    onClick = { vm.search(input) },
-                    enabled = !state.searching,
+                    onClick = {
+                        if (state.searching) vm.cancelSearch() else vm.search(input)
+                    },
+                    enabled = state.searching || input.isNotBlank(),
                 ) {
-                    Icon(Icons.Filled.Search, contentDescription = null)
-                    Text(stringResource(R.string.username_search))
+                    Icon(
+                        if (state.searching) Icons.Filled.Stop else Icons.Filled.Search,
+                        contentDescription = null,
+                    )
+                    Text(
+                        stringResource(
+                            if (state.searching) R.string.username_stop
+                            else R.string.username_search,
+                        ),
+                    )
                 }
             }
 
@@ -194,11 +223,34 @@ fun UsernameScreen(
                 }
             }
 
+            if (state.results.isNotEmpty()) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    FilterChip(
+                        selected = !foundOnly,
+                        onClick = { foundOnly = false },
+                        label = { Text(stringResource(R.string.username_filter_all)) },
+                    )
+                    FilterChip(
+                        selected = foundOnly,
+                        onClick = { foundOnly = true },
+                        label = {
+                            Text(stringResource(R.string.username_filter_found, foundCount))
+                        },
+                    )
+                }
+            }
+
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(vertical = 8.dp),
+                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
-                items(state.results, key = { it.site.name }) { result ->
+                items(visibleResults, key = { it.site.name }) { result ->
                     val style = statusStyle(result.status)
                     val label = stringResource(style.labelRes)
                     ListItem(
