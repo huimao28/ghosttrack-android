@@ -47,9 +47,21 @@ private data class Feature(
     val title: String,
     val description: String,
     val icon: ImageVector,
-    val accent: Color,
+    val iconContainer: Color,
+    val iconColor: Color,
     val onClick: () -> Unit,
 )
+
+// Google Settings-inspired semantic icon colors. They intentionally remain colorful
+// when Monet is enabled so each tool stays recognizable at a glance.
+private val IpIconContainer = Color(0xFF62CDF6)
+private val IpIconColor = Color(0xFF00566F)
+private val MyIpIconContainer = Color(0xFFA8C7FA)
+private val MyIpIconColor = Color(0xFF0B57D0)
+private val PhoneIconContainer = Color(0xFFF7A4D4)
+private val PhoneIconColor = Color(0xFF8A0D55)
+private val UsernameIconContainer = Color(0xFFFFB787)
+private val UsernameIconColor = Color(0xFF8B2C00)
 
 @Composable
 fun HomeScreen(
@@ -58,16 +70,43 @@ fun HomeScreen(
     onOpenUsername: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val colors = MaterialTheme.colorScheme
     val context = LocalContext.current
     val usernameSiteCount = remember(context) {
         UsernameSiteLoader.load(context.assets).size
     }
     val features = listOf(
-        Feature(stringResource(R.string.feat_ip_title), stringResource(R.string.feat_ip_desc), Icons.Filled.LocationOn, colors.primary, onOpenIp),
-        Feature(stringResource(R.string.feat_myip_title), stringResource(R.string.feat_myip_desc), Icons.Filled.Public, colors.secondary, onOpenIp),
-        Feature(stringResource(R.string.feat_phone_title), stringResource(R.string.feat_phone_desc), Icons.Filled.Smartphone, colors.tertiary, onOpenPhone),
-        Feature(stringResource(R.string.feat_username_title), stringResource(R.string.feat_username_desc, usernameSiteCount), Icons.Filled.PersonSearch, colors.primary, onOpenUsername),
+        Feature(
+            stringResource(R.string.feat_ip_title),
+            stringResource(R.string.feat_ip_desc),
+            Icons.Filled.LocationOn,
+            IpIconContainer,
+            IpIconColor,
+            onOpenIp,
+        ),
+        Feature(
+            stringResource(R.string.feat_myip_title),
+            stringResource(R.string.feat_myip_desc),
+            Icons.Filled.Public,
+            MyIpIconContainer,
+            MyIpIconColor,
+            onOpenIp,
+        ),
+        Feature(
+            stringResource(R.string.feat_phone_title),
+            stringResource(R.string.feat_phone_desc),
+            Icons.Filled.Smartphone,
+            PhoneIconContainer,
+            PhoneIconColor,
+            onOpenPhone,
+        ),
+        Feature(
+            stringResource(R.string.feat_username_title),
+            stringResource(R.string.feat_username_desc, usernameSiteCount),
+            Icons.Filled.PersonSearch,
+            UsernameIconContainer,
+            UsernameIconColor,
+            onOpenUsername,
+        ),
     )
 
     LazyColumn(
@@ -153,8 +192,19 @@ private fun FeatureCard(feature: Feature, index: Int) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            Surface(color = feature.accent.copy(alpha = 0.13f), shape = MaterialTheme.shapes.medium) {
-                Icon(feature.icon, contentDescription = null, tint = feature.accent, modifier = Modifier.padding(12.dp).size(24.dp))
+            Surface(
+                color = feature.iconContainer,
+                contentColor = feature.iconColor,
+                shape = CircleShape,
+            ) {
+                Icon(
+                    feature.icon,
+                    contentDescription = null,
+                    tint = feature.iconColor,
+                    modifier = Modifier
+                        .padding(14.dp)
+                        .size(24.dp),
+                )
             }
             Column(modifier = Modifier.weight(1f)) {
                 Text(feature.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)

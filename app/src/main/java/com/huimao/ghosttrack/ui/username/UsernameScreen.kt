@@ -4,6 +4,7 @@ import android.app.Application
 import android.content.Intent
 import android.os.SystemClock
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -189,27 +190,33 @@ private fun issueText(result: SiteResult): String? = when (result.issue) {
 }
 
 @Composable
-private fun statusStyle(status: CheckStatus): StatusStyle = when (status) {
-    CheckStatus.FOUND -> StatusStyle(
-        Icons.Filled.CheckCircle,
-        MaterialTheme.colorScheme.primary,
-        R.string.status_found,
-    )
-    CheckStatus.NOT_FOUND -> StatusStyle(
-        Icons.Filled.Cancel,
-        MaterialTheme.colorScheme.onSurfaceVariant,
-        R.string.status_not_found,
-    )
-    CheckStatus.UNKNOWN -> StatusStyle(
-        Icons.Filled.Help,
-        MaterialTheme.colorScheme.tertiary,
-        R.string.status_unknown,
-    )
-    CheckStatus.SKIPPED -> StatusStyle(
-        Icons.Filled.Help,
-        MaterialTheme.colorScheme.onSurfaceVariant,
-        R.string.status_skipped,
-    )
+private fun statusStyle(status: CheckStatus): StatusStyle {
+    val darkTheme = isSystemInDarkTheme()
+    val foundColor = if (darkTheme) Color(0xFF81C995) else Color(0xFF188038)
+    val notFoundColor = if (darkTheme) Color(0xFFF28B82) else Color(0xFFD93025)
+    val unknownColor = if (darkTheme) Color(0xFFFDD663) else Color(0xFFF29900)
+    return when (status) {
+        CheckStatus.FOUND -> StatusStyle(
+            Icons.Filled.CheckCircle,
+            foundColor,
+            R.string.status_found,
+        )
+        CheckStatus.NOT_FOUND -> StatusStyle(
+            Icons.Filled.Cancel,
+            notFoundColor,
+            R.string.status_not_found,
+        )
+        CheckStatus.UNKNOWN -> StatusStyle(
+            Icons.Filled.Help,
+            unknownColor,
+            R.string.status_unknown,
+        )
+        CheckStatus.SKIPPED -> StatusStyle(
+            Icons.Filled.Help,
+            MaterialTheme.colorScheme.onSurfaceVariant,
+            R.string.status_skipped,
+        )
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
