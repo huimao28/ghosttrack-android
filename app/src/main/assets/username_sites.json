@@ -1,192 +1,37 @@
 [
   {
-    "name": "GitHub",
-    "category": "developer",
-    "urlTemplate": "https://api.github.com/users/{}",
-    "strategy": {
-      "type": "status_code"
-    }
-  },
-  {
-    "name": "X",
+    "name": "1337x",
     "category": "social",
-    "urlTemplate": "https://x.com/{}",
-    "strategy": {
-      "type": "status_code"
-    }
-  },
-  {
-    "name": "Instagram",
-    "category": "social",
-    "urlTemplate": "https://www.instagram.com/{}/",
-    "strategy": {
-      "type": "redirect_markers",
-      "markers": [
-        "accounts/login"
-      ]
-    }
-  },
-  {
-    "name": "TikTok",
-    "category": "social",
-    "urlTemplate": "https://www.tiktok.com/@{}",
+    "urlTemplate": "https://www.1337x.to/user/{}/",
+    "usernameRegex": "^[A-Za-z0-9]{4,12}$",
     "strategy": {
       "type": "missing_markers",
       "markers": [
-        "\"statusCode\":10221"
+        "<title>Error something went wrong.</title>",
+        "<head><title>404 Not Found</title></head>"
       ]
     }
   },
   {
-    "name": "YouTube",
-    "category": "video",
-    "urlTemplate": "https://www.youtube.com/@{}",
-    "strategy": {
-      "type": "status_code"
-    }
-  },
-  {
-    "name": "Facebook",
+    "name": "2Dimensions",
     "category": "social",
-    "urlTemplate": "https://www.facebook.com/{}",
+    "urlTemplate": "https://2Dimensions.com/a/{}",
     "strategy": {
-      "type": "redirect_markers",
-      "markers": [
-        "/login",
-        "login.php"
-      ]
+      "type": "status_code"
     }
   },
   {
-    "name": "Snapchat",
+    "name": "7Cups",
     "category": "social",
-    "urlTemplate": "https://www.snapchat.com/@{}",
+    "urlTemplate": "https://www.7cups.com/@{}",
     "strategy": {
       "type": "status_code"
     }
   },
   {
-    "name": "Telegram",
-    "category": "messaging",
-    "urlTemplate": "https://t.me/{}",
-    "strategy": {
-      "type": "missing_markers",
-      "markers": [
-        "Telegram: Contact @"
-      ]
-    }
-  },
-  {
-    "name": "Pinterest",
+    "name": "9GAG",
     "category": "social",
-    "urlTemplate": "https://www.pinterest.com/{}/",
-    "strategy": {
-      "type": "missing_markers",
-      "markers": [
-        "User not found"
-      ]
-    }
-  },
-  {
-    "name": "Tumblr",
-    "category": "blogging",
-    "urlTemplate": "https://www.tumblr.com/{}",
-    "strategy": {
-      "type": "status_code"
-    }
-  },
-  {
-    "name": "Dribbble",
-    "category": "design",
-    "urlTemplate": "https://www.dribbble.com/{}",
-    "strategy": {
-      "type": "status_code"
-    }
-  },
-  {
-    "name": "SoundCloud",
-    "category": "audio",
-    "urlTemplate": "https://soundcloud.com/{}",
-    "strategy": {
-      "type": "status_code"
-    }
-  },
-  {
-    "name": "Quora",
-    "category": "knowledge",
-    "urlTemplate": "https://www.quora.com/profile/{}",
-    "strategy": {
-      "type": "status_code"
-    }
-  },
-  {
-    "name": "Behance",
-    "category": "design",
-    "urlTemplate": "https://www.behance.net/{}",
-    "strategy": {
-      "type": "status_code"
-    }
-  },
-  {
-    "name": "LinkedIn",
-    "category": "professional",
-    "urlTemplate": "https://www.linkedin.com/in/{}",
-    "strategy": {
-      "type": "status_code"
-    }
-  },
-  {
-    "name": "Codeberg",
-    "category": "developer",
-    "urlTemplate": "https://codeberg.org/{}",
-    "strategy": {
-      "type": "status_code"
-    }
-  },
-  {
-    "name": "Vimeo",
-    "category": "video",
-    "urlTemplate": "https://vimeo.com/{}",
-    "strategy": {
-      "type": "status_code"
-    }
-  },
-  {
-    "name": "Flickr",
-    "category": "social",
-    "urlTemplate": "https://www.flickr.com/people/{}",
-    "strategy": {
-      "type": "status_code"
-    }
-  },
-  {
-    "name": "Keybase",
-    "category": "developer",
-    "urlTemplate": "https://keybase.io/{}",
-    "strategy": {
-      "type": "status_code"
-    }
-  },
-  {
-    "name": "Spotify",
-    "category": "audio",
-    "urlTemplate": "https://open.spotify.com/user/{}",
-    "strategy": {
-      "type": "status_code"
-    }
-  },
-  {
-    "name": "Patreon",
-    "category": "professional",
-    "urlTemplate": "https://www.patreon.com/{}",
-    "strategy": {
-      "type": "status_code"
-    }
-  },
-  {
-    "name": "Kaggle",
-    "category": "developer",
-    "urlTemplate": "https://www.kaggle.com/{}",
+    "urlTemplate": "https://www.9gag.com/u/{}",
     "strategy": {
       "type": "status_code"
     }
@@ -200,9 +45,1427 @@
     }
   },
   {
+    "name": "Academia.edu",
+    "category": "social",
+    "urlTemplate": "https://independent.academia.edu/{}",
+    "usernameRegex": "^[^.]*$",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "addons.wago.io",
+    "category": "social",
+    "urlTemplate": "https://addons.wago.io/user/{}",
+    "absentStatusCodes": [
+      404
+    ],
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Airbit",
+    "category": "social",
+    "urlTemplate": "https://airbit.com/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Airliners",
+    "category": "design",
+    "urlTemplate": "https://www.airliners.net/user/{}/profile/photos",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "akniga",
+    "category": "social",
+    "urlTemplate": "https://akniga.org/profile/{}",
+    "absentStatusCodes": [
+      404
+    ],
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "AllMyLinks",
+    "category": "social",
+    "urlTemplate": "https://allmylinks.com/{}",
+    "usernameRegex": "^[a-z0-9][a-z0-9-]{2,32}$",
+    "strategy": {
+      "type": "missing_markers",
+      "markers": [
+        "Page not found"
+      ]
+    }
+  },
+  {
+    "name": "Anilist",
+    "category": "social",
+    "urlTemplate": "https://anilist.co/user/{}/",
+    "probeUrlTemplate": "https://graphql.anilist.co/",
+    "usernameRegex": "^[A-Za-z0-9]{2,20}$",
+    "requestMethod": "POST",
+    "requestPayload": {
+      "query": "query($name:String){User(name:$name){id}}",
+      "variables": {
+        "name": "{}"
+      }
+    },
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "AniWorld",
+    "category": "social",
+    "urlTemplate": "https://aniworld.to/user/profil/{}",
+    "strategy": {
+      "type": "missing_markers",
+      "markers": [
+        "Dieses Profil ist nicht verfügbar"
+      ]
+    }
+  },
+  {
+    "name": "Aparat",
+    "category": "social",
+    "urlTemplate": "https://www.aparat.com/{}/",
+    "probeUrlTemplate": "https://www.aparat.com/api/fa/v1/user/user/information/username/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Apple Developer",
+    "category": "developer",
+    "urlTemplate": "https://developer.apple.com/forums/profile/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Apple Discussions",
+    "category": "social",
+    "urlTemplate": "https://discussions.apple.com/profile/{}",
+    "strategy": {
+      "type": "missing_markers",
+      "markers": [
+        "Looking for something in Apple Support Communities?"
+      ]
+    }
+  },
+  {
+    "name": "Archive of Our Own",
+    "category": "social",
+    "urlTemplate": "https://archiveofourown.org/users/{}",
+    "usernameRegex": "^[^.]*?$",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Archive.org",
+    "category": "social",
+    "urlTemplate": "https://archive.org/details/@{}",
+    "probeUrlTemplate": "https://archive.org/details/@{}?noscript=true",
+    "strategy": {
+      "type": "missing_markers",
+      "markers": [
+        "could not fetch an account with user item identifier",
+        "The resource could not be found",
+        "Internet Archive services are temporarily offline"
+      ]
+    }
+  },
+  {
+    "name": "Arduino Forum",
+    "category": "social",
+    "urlTemplate": "https://forum.arduino.cc/u/{}/summary",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "ArtStation",
+    "category": "design",
+    "urlTemplate": "https://www.artstation.com/{}",
+    "probeUrlTemplate": "https://www.artstation.com/users/{}.json",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Asciinema",
+    "category": "social",
+    "urlTemplate": "https://asciinema.org/~{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Ask Fedora",
+    "category": "social",
+    "urlTemplate": "https://ask.fedoraproject.org/u/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Atcoder",
+    "category": "developer",
+    "urlTemplate": "https://atcoder.jp/users/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Audiojungle",
+    "category": "social",
+    "urlTemplate": "https://audiojungle.net/user/{}",
+    "usernameRegex": "^[a-zA-Z0-9_]+$",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "authorSTREAM",
+    "category": "social",
+    "urlTemplate": "https://www.authorstream.com/{}/",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Autofrage",
+    "category": "social",
+    "urlTemplate": "https://www.autofrage.net/nutzer/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Avizo",
+    "category": "social",
+    "urlTemplate": "https://www.avizo.cz/{}/",
+    "strategy": {
+      "type": "response_status"
+    }
+  },
+  {
+    "name": "AWS Skills Profile",
+    "category": "social",
+    "urlTemplate": "https://skillsprofile.skillbuilder.aws/user/{}/",
+    "strategy": {
+      "type": "missing_markers",
+      "markers": [
+        "shareProfileAccepted\":false"
+      ]
+    }
+  },
+  {
+    "name": "babyblogRU",
+    "category": "blogging",
+    "urlTemplate": "https://www.babyblog.ru/user/{}",
+    "strategy": {
+      "type": "response_status"
+    }
+  },
+  {
+    "name": "BabyRu",
+    "category": "social",
+    "urlTemplate": "https://www.baby.ru/u/{}",
+    "strategy": {
+      "type": "missing_markers",
+      "markers": [
+        "Страница, которую вы искали, не найдена",
+        "Доступ с вашего IP-адреса временно ограничен"
+      ]
+    }
+  },
+  {
+    "name": "Bandcamp",
+    "category": "audio",
+    "urlTemplate": "https://www.bandcamp.com/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Bazar.cz",
+    "category": "social",
+    "urlTemplate": "https://www.bazar.cz/{}/",
+    "strategy": {
+      "type": "response_status"
+    }
+  },
+  {
+    "name": "Behance",
+    "category": "design",
+    "urlTemplate": "https://www.behance.net/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Bezuzyteczna",
+    "category": "social",
+    "urlTemplate": "https://bezuzyteczna.pl/uzytkownicy/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "BiggerPockets",
+    "category": "social",
+    "urlTemplate": "https://www.biggerpockets.com/users/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "BioHacking",
+    "category": "social",
+    "urlTemplate": "https://forum.dangerousthings.com/u/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "BitBucket",
+    "category": "social",
+    "urlTemplate": "https://bitbucket.org/{}/",
+    "usernameRegex": "^[a-zA-Z0-9-_]{1,30}$",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Bitwarden Forum",
+    "category": "social",
+    "urlTemplate": "https://community.bitwarden.com/u/{}/summary",
+    "usernameRegex": "^(?![.-])[a-zA-Z0-9_.-]{3,20}$",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Blipfoto",
+    "category": "social",
+    "urlTemplate": "https://www.blipfoto.com/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Blitz Tactics",
+    "category": "social",
+    "urlTemplate": "https://blitztactics.com/{}",
+    "strategy": {
+      "type": "missing_markers",
+      "markers": [
+        "That page doesn't exist"
+      ]
+    }
+  },
+  {
+    "name": "Blogger",
+    "category": "blogging",
+    "urlTemplate": "https://{}.blogspot.com",
+    "usernameRegex": "^[a-zA-Z][a-zA-Z0-9_-]*$",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Bluesky",
+    "category": "social",
+    "urlTemplate": "https://bsky.app/profile/{}.bsky.social",
+    "probeUrlTemplate": "https://public.api.bsky.app/xrpc/app.bsky.actor.getProfile?actor={}.bsky.social",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "BoardGameGeek",
+    "category": "gaming",
+    "urlTemplate": "https://boardgamegeek.com/user/{}",
+    "probeUrlTemplate": "https://api.geekdo.com/api/accounts/validate/username?username={}",
+    "strategy": {
+      "type": "missing_markers",
+      "markers": [
+        "\"isValid\":true"
+      ]
+    }
+  },
+  {
+    "name": "Bookcrossing",
+    "category": "social",
+    "urlTemplate": "https://www.bookcrossing.com/mybookshelf/{}/",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "BOOTH",
+    "category": "social",
+    "urlTemplate": "https://{}.booth.pm/",
+    "usernameRegex": "^[\\w@-]+?$",
+    "strategy": {
+      "type": "response_status"
+    }
+  },
+  {
+    "name": "BraveCommunity",
+    "category": "social",
+    "urlTemplate": "https://community.brave.com/u/{}/",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "BreachSta.rs Forum",
+    "category": "social",
+    "urlTemplate": "https://breachsta.rs/profile/{}",
+    "strategy": {
+      "type": "missing_markers",
+      "markers": [
+        "<title>Error - BreachStars</title>"
+      ]
+    }
+  },
+  {
+    "name": "BugCrowd",
+    "category": "social",
+    "urlTemplate": "https://bugcrowd.com/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "BuyMeACoffee",
+    "category": "social",
+    "urlTemplate": "https://buymeacoff.ee/{}",
+    "probeUrlTemplate": "https://www.buymeacoffee.com/{}",
+    "usernameRegex": "[a-zA-Z0-9]{3,15}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "BuzzFeed",
+    "category": "social",
+    "urlTemplate": "https://buzzfeed.com/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Caddy Community",
+    "category": "social",
+    "urlTemplate": "https://caddy.community/u/{}/summary",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Car Talk Community",
+    "category": "design",
+    "urlTemplate": "https://community.cartalk.com/u/{}/summary",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Carbonmade",
+    "category": "social",
+    "urlTemplate": "https://{}.carbonmade.com",
+    "usernameRegex": "^[\\w@-]+?$",
+    "strategy": {
+      "type": "response_status"
+    }
+  },
+  {
+    "name": "Career.habr",
+    "category": "professional",
+    "urlTemplate": "https://career.habr.com/{}",
+    "strategy": {
+      "type": "missing_markers",
+      "markers": [
+        "<h1>Ошибка 404</h1>"
+      ]
+    }
+  },
+  {
+    "name": "Carrd",
+    "category": "social",
+    "urlTemplate": "https://{}.carrd.co/",
+    "usernameRegex": "^[a-zA-Z0-9_-]{3,50}$",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "CashApp",
+    "category": "social",
+    "urlTemplate": "https://cash.app/${}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Cfx.re Forum",
+    "category": "social",
+    "urlTemplate": "https://forum.cfx.re/u/{}/summary",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "CGTrader",
+    "category": "social",
+    "urlTemplate": "https://www.cgtrader.com/{}",
+    "usernameRegex": "^[^.]*?$",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Championat",
+    "category": "social",
+    "urlTemplate": "https://www.championat.com/user/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Chaos",
+    "category": "social",
+    "urlTemplate": "https://chaos.social/@{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "chaos.social",
+    "category": "social",
+    "urlTemplate": "https://chaos.social/@{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Chatujme.cz",
+    "category": "messaging",
+    "urlTemplate": "https://profil.chatujme.cz/{}",
+    "usernameRegex": "^[a-zA-Z][a-zA-Z1-9_-]*$",
+    "strategy": {
+      "type": "missing_markers",
+      "markers": [
+        "Neexistujicí profil"
+      ]
+    }
+  },
+  {
+    "name": "Chess",
+    "category": "gaming",
+    "urlTemplate": "https://www.chess.com/member/{}",
+    "probeUrlTemplate": "https://www.chess.com/callback/user/valid?username={}",
+    "usernameRegex": "^[a-zA-Z0-9_]{3,25}$",
+    "strategy": {
+      "type": "missing_markers",
+      "markers": [
+        "Username is valid"
+      ]
+    }
+  },
+  {
+    "name": "Choice Community",
+    "category": "social",
+    "urlTemplate": "https://choice.community/u/{}/summary",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Chollometro",
+    "category": "social",
+    "urlTemplate": "https://www.chollometro.com/profile/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Clapper",
+    "category": "social",
+    "urlTemplate": "https://clapperapp.com/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "CloudflareCommunity",
+    "category": "social",
+    "urlTemplate": "https://community.cloudflare.com/u/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Clozemaster",
+    "category": "social",
+    "urlTemplate": "https://www.clozemaster.com/players/{}",
+    "strategy": {
+      "type": "missing_markers",
+      "markers": [
+        "Oh no! Player not found."
+      ]
+    }
+  },
+  {
+    "name": "Clubhouse",
+    "category": "social",
+    "urlTemplate": "https://www.clubhouse.com/@{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "CNET",
+    "category": "social",
+    "urlTemplate": "https://www.cnet.com/profiles/{}/",
+    "usernameRegex": "^[a-z].*$",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Code Snippet Wiki",
+    "category": "developer",
+    "urlTemplate": "https://codesnippets.fandom.com/wiki/User:{}",
+    "strategy": {
+      "type": "missing_markers",
+      "markers": [
+        "This user has not filled out their profile page yet"
+      ]
+    }
+  },
+  {
+    "name": "Codeberg",
+    "category": "developer",
+    "urlTemplate": "https://codeberg.org/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Codecademy",
+    "category": "developer",
+    "urlTemplate": "https://www.codecademy.com/profiles/{}",
+    "strategy": {
+      "type": "missing_markers",
+      "markers": [
+        "This profile could not be found"
+      ]
+    }
+  },
+  {
+    "name": "Codechef",
+    "category": "developer",
+    "urlTemplate": "https://www.codechef.com/users/{}",
+    "strategy": {
+      "type": "response_status"
+    }
+  },
+  {
+    "name": "Codeforces",
+    "category": "developer",
+    "urlTemplate": "https://codeforces.com/profile/{}",
+    "probeUrlTemplate": "https://codeforces.com/api/user.info?handles={}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Codepen",
+    "category": "developer",
+    "urlTemplate": "https://codepen.io/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Coders Rank",
+    "category": "developer",
+    "urlTemplate": "https://profile.codersrank.io/user/{}/",
+    "usernameRegex": "^[a-zA-Z0-9](?:[a-zA-Z0-9]|-(?=[a-zA-Z0-9])){0,38}$",
+    "strategy": {
+      "type": "missing_markers",
+      "markers": [
+        "not a registered member"
+      ]
+    }
+  },
+  {
+    "name": "Coderwall",
+    "category": "developer",
+    "urlTemplate": "https://coderwall.com/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "CodeSandbox",
+    "category": "developer",
+    "urlTemplate": "https://codesandbox.io/u/{}",
+    "probeUrlTemplate": "https://codesandbox.io/api/v1/users/{}",
+    "usernameRegex": "^[a-zA-Z0-9_-]{3,30}$",
+    "strategy": {
+      "type": "missing_markers",
+      "markers": [
+        "Could not find user with username"
+      ]
+    }
+  },
+  {
+    "name": "Codewars",
+    "category": "developer",
+    "urlTemplate": "https://www.codewars.com/users/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Codolio",
+    "category": "social",
+    "urlTemplate": "https://codolio.com/profile/{}",
+    "usernameRegex": "^[a-zA-Z0-9_-]{3,30}$",
+    "strategy": {
+      "type": "missing_markers",
+      "markers": [
+        "<title>Page Not Found | Codolio</title>"
+      ]
+    }
+  },
+  {
+    "name": "Coinvote",
+    "category": "social",
+    "urlTemplate": "https://coinvote.cc/profile/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "ColourLovers",
+    "category": "social",
+    "urlTemplate": "https://www.colourlovers.com/lover/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Contently",
+    "category": "social",
+    "urlTemplate": "https://{}.contently.com/",
+    "usernameRegex": "^[a-zA-Z][a-zA-Z0-9_-]*$",
+    "strategy": {
+      "type": "response_status"
+    }
+  },
+  {
+    "name": "Coroflot",
+    "category": "social",
+    "urlTemplate": "https://www.coroflot.com/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "couchsurfing",
+    "category": "social",
+    "urlTemplate": "https://www.couchsurfing.com/people/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Cplusplus",
+    "category": "social",
+    "urlTemplate": "https://cplusplus.com/user/{}",
+    "strategy": {
+      "type": "missing_markers",
+      "markers": [
+        "<title>404 Page Not Found</title>"
+      ]
+    }
+  },
+  {
+    "name": "Cracked",
+    "category": "social",
+    "urlTemplate": "https://www.cracked.com/members/{}/",
+    "strategy": {
+      "type": "response_status"
+    }
+  },
+  {
+    "name": "Cracked Forum",
+    "category": "social",
+    "urlTemplate": "https://cracked.ax/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Credly",
+    "category": "social",
+    "urlTemplate": "https://www.credly.com/users/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Crevado",
+    "category": "social",
+    "urlTemplate": "https://{}.crevado.com",
+    "usernameRegex": "^[\\w@-]+?$",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Crowdin",
+    "category": "social",
+    "urlTemplate": "https://crowdin.com/profile/{}",
+    "usernameRegex": "^[a-zA-Z0-9._-]{2,255}$",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "CryptoHack",
+    "category": "social",
+    "urlTemplate": "https://cryptohack.org/user/{}/",
+    "strategy": {
+      "type": "response_status"
+    }
+  },
+  {
+    "name": "Cryptomator Forum",
+    "category": "social",
+    "urlTemplate": "https://community.cryptomator.org/u/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "CSSBattle",
+    "category": "developer",
+    "urlTemplate": "https://cssbattle.dev/player/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "CTAN",
+    "category": "social",
+    "urlTemplate": "https://ctan.org/author/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Cults3D",
+    "category": "social",
+    "urlTemplate": "https://cults3d.com/en/users/{}/creations",
+    "strategy": {
+      "type": "missing_markers",
+      "markers": [
+        "Oh dear, this page is not working!"
+      ]
+    }
+  },
+  {
+    "name": "CurseForge",
+    "category": "social",
+    "urlTemplate": "https://www.curseforge.com/members/{}/projects",
+    "absentStatusCodes": [
+      404
+    ],
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "CyberDefenders",
+    "category": "social",
+    "urlTemplate": "https://cyberdefenders.org/p/{}",
+    "usernameRegex": "^[^\\/:*?\"<>|@]{3,50}$",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "d3RU",
+    "category": "social",
+    "urlTemplate": "https://d3.ru/user/{}/posts",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "dailykos",
+    "category": "social",
+    "urlTemplate": "https://www.dailykos.com/user/{}",
+    "probeUrlTemplate": "https://www.dailykos.com/signup/check_nickname?nickname={}",
+    "strategy": {
+      "type": "missing_markers",
+      "markers": [
+        "{\"result\":true,\"message\":null}"
+      ]
+    }
+  },
+  {
+    "name": "DailyMotion",
+    "category": "video",
+    "urlTemplate": "https://www.dailymotion.com/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "datingRU",
+    "category": "social",
+    "urlTemplate": "https://dating.ru/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "dcinside",
+    "category": "social",
+    "urlTemplate": "https://gallog.dcinside.com/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Dealabs",
+    "category": "social",
+    "urlTemplate": "https://www.dealabs.com/profile/{}",
+    "usernameRegex": "[a-z0-9]{4,16}",
+    "strategy": {
+      "type": "missing_markers",
+      "markers": [
+        "La page que vous essayez"
+      ]
+    }
+  },
+  {
+    "name": "DEV Community",
+    "category": "developer",
+    "urlTemplate": "https://dev.to/{}",
+    "usernameRegex": "^[a-zA-Z][a-zA-Z0-9_-]*$",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "DeviantArt",
+    "category": "design",
+    "urlTemplate": "https://www.deviantart.com/{}",
+    "usernameRegex": "^[a-zA-Z][a-zA-Z0-9_-]*$",
+    "strategy": {
+      "type": "missing_markers",
+      "markers": [
+        "Llama Not Found"
+      ]
+    }
+  },
+  {
+    "name": "devRant",
+    "category": "developer",
+    "urlTemplate": "https://devrant.com/users/{}",
+    "strategy": {
+      "type": "response_status"
+    }
+  },
+  {
+    "name": "DigitalSpy",
+    "category": "developer",
+    "urlTemplate": "https://forums.digitalspy.com/profile/{}",
+    "usernameRegex": "^\\w{3,20}$",
+    "strategy": {
+      "type": "missing_markers",
+      "markers": [
+        "The page you were looking for could not be found."
+      ]
+    }
+  },
+  {
+    "name": "Discogs",
+    "category": "social",
+    "urlTemplate": "https://www.discogs.com/user/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Discord",
+    "category": "messaging",
+    "urlTemplate": "https://discord.com",
+    "probeUrlTemplate": "https://discord.com/api/v9/unique-username/username-attempt-unauthed",
+    "requestMethod": "POST",
+    "requestPayload": {
+      "username": "{}"
+    },
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "strategy": {
+      "type": "missing_markers",
+      "markers": [
+        "{\"taken\":false}",
+        "The resource is being rate limited"
+      ]
+    }
+  },
+  {
+    "name": "Discord.bio",
+    "category": "messaging",
+    "urlTemplate": "https://discords.com/api-v2/bio/details/{}",
+    "strategy": {
+      "type": "missing_markers",
+      "markers": [
+        "<title>Server Error (500)</title>"
+      ]
+    }
+  },
+  {
+    "name": "Discuss.Elastic.co",
+    "category": "social",
+    "urlTemplate": "https://discuss.elastic.co/u/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Diskusjon.no",
+    "category": "social",
+    "urlTemplate": "https://www.diskusjon.no",
+    "probeUrlTemplate": "https://www.diskusjon.no/?app=core&module=system&controller=ajax&do=usernameExists&input={}",
+    "usernameRegex": "^[a-zA-Z0-9_.-]{3,40}$",
+    "strategy": {
+      "type": "missing_markers",
+      "markers": [
+        "{\"result\":\"ok\"}"
+      ]
+    }
+  },
+  {
     "name": "Disqus",
     "category": "social",
     "urlTemplate": "https://disqus.com/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "DMOJ",
+    "category": "social",
+    "urlTemplate": "https://dmoj.ca/user/{}",
+    "strategy": {
+      "type": "missing_markers",
+      "markers": [
+        "No such user"
+      ]
+    }
+  },
+  {
+    "name": "Docker Hub",
+    "category": "developer",
+    "urlTemplate": "https://hub.docker.com/u/{}/",
+    "probeUrlTemplate": "https://hub.docker.com/v2/users/{}/",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Dribbble",
+    "category": "design",
+    "urlTemplate": "https://dribbble.com/{}",
+    "usernameRegex": "^[a-zA-Z][a-zA-Z0-9_-]*$",
+    "strategy": {
+      "type": "missing_markers",
+      "markers": [
+        "Whoops, that page is gone."
+      ]
+    }
+  },
+  {
+    "name": "drive2",
+    "category": "social",
+    "urlTemplate": "https://www.drive2.ru/users/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Duolingo",
+    "category": "social",
+    "urlTemplate": "https://www.duolingo.com/profile/{}",
+    "probeUrlTemplate": "https://www.duolingo.com/2017-06-30/users?username={}",
+    "strategy": {
+      "type": "missing_markers",
+      "markers": [
+        "{\"users\":[]}"
+      ]
+    }
+  },
+  {
+    "name": "eGPU",
+    "category": "social",
+    "urlTemplate": "https://egpu.io/forums/profile/{}/",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "eintracht",
+    "category": "social",
+    "urlTemplate": "https://community.eintracht.de/fans/{}",
+    "usernameRegex": "^[^.]*?$",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Eintracht Frankfurt Forum",
+    "category": "social",
+    "urlTemplate": "https://community.eintracht.de/fans/{}",
+    "usernameRegex": "^[^.]*?$",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Empretienda AR",
+    "category": "social",
+    "urlTemplate": "https://{}.empretienda.com.ar",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Envato Forum",
+    "category": "social",
+    "urlTemplate": "https://forums.envato.com/u/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "exophase",
+    "category": "social",
+    "urlTemplate": "https://www.exophase.com/user/{}/",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Exposure",
+    "category": "social",
+    "urlTemplate": "https://{}.exposure.co/",
+    "usernameRegex": "^[a-zA-Z0-9-]{1,63}$",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "EyeEm",
+    "category": "social",
+    "urlTemplate": "https://www.eyeem.com/u/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "F3.cool",
+    "category": "social",
+    "urlTemplate": "https://f3.cool/{}/",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Fameswap",
+    "category": "social",
+    "urlTemplate": "https://fameswap.com/user/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Fandom",
+    "category": "social",
+    "urlTemplate": "https://www.fandom.com/u/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Fanpop",
+    "category": "social",
+    "urlTemplate": "https://www.fanpop.com/fans/{}",
+    "strategy": {
+      "type": "response_status"
+    }
+  },
+  {
+    "name": "Finanzfrage",
+    "category": "social",
+    "urlTemplate": "https://www.finanzfrage.net/nutzer/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "fixya",
+    "category": "social",
+    "urlTemplate": "https://www.fixya.com/users/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "fl",
+    "category": "social",
+    "urlTemplate": "https://www.fl.ru/users/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Flickr",
+    "category": "social",
+    "urlTemplate": "https://www.flickr.com/people/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Flightradar24",
+    "category": "social",
+    "urlTemplate": "https://my.flightradar24.com/{}",
+    "usernameRegex": "^[a-zA-Z0-9_]{3,20}$",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Flipboard",
+    "category": "social",
+    "urlTemplate": "https://flipboard.com/@{}",
+    "usernameRegex": "^([a-zA-Z0-9_]){1,15}$",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Football",
+    "category": "social",
+    "urlTemplate": "https://www.rusfootball.info/user/{}/",
+    "strategy": {
+      "type": "missing_markers",
+      "markers": [
+        "Пользователь с таким именем не найден"
+      ]
+    }
+  },
+  {
+    "name": "FortniteTracker",
+    "category": "social",
+    "urlTemplate": "https://fortnitetracker.com/profile/all/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "forum_guns",
+    "category": "blogging",
+    "urlTemplate": "https://forum.guns.ru/forummisc/blog/{}",
+    "strategy": {
+      "type": "missing_markers",
+      "markers": [
+        "action=https://forum.guns.ru/forummisc/blog/search"
+      ]
+    }
+  },
+  {
+    "name": "Fosstodon",
+    "category": "social",
+    "urlTemplate": "https://fosstodon.org/@{}",
+    "usernameRegex": "^[a-zA-Z0-9_]{1,30}$",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Framapiaf",
+    "category": "social",
+    "urlTemplate": "https://framapiaf.org/@{}",
+    "usernameRegex": "^[a-zA-Z0-9_]{1,30}$",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "freecodecamp",
+    "category": "developer",
+    "urlTemplate": "https://www.freecodecamp.org/{}",
+    "probeUrlTemplate": "https://api.freecodecamp.org/api/users/get-public-profile?username={}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Freelancer",
+    "category": "social",
+    "urlTemplate": "https://www.freelancer.com/u/{}",
+    "probeUrlTemplate": "https://www.freelancer.com/api/users/0.1/users?usernames%5B%5D={}&compact=true",
+    "strategy": {
+      "type": "missing_markers",
+      "markers": [
+        "\"users\":{}"
+      ]
+    }
+  },
+  {
+    "name": "Freesound",
+    "category": "audio",
+    "urlTemplate": "https://freesound.org/people/{}/",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "furaffinity",
+    "category": "social",
+    "urlTemplate": "https://www.furaffinity.net/user/{}",
+    "strategy": {
+      "type": "missing_markers",
+      "markers": [
+        "This user cannot be found."
+      ]
+    }
+  },
+  {
+    "name": "GaiaOnline",
+    "category": "social",
+    "urlTemplate": "https://www.gaiaonline.com/profiles/{}",
+    "strategy": {
+      "type": "missing_markers",
+      "markers": [
+        "No user ID specified or user does not exist"
+      ]
+    }
+  },
+  {
+    "name": "GameFAQs",
+    "category": "gaming",
+    "urlTemplate": "https://gamefaqs.gamespot.com/community/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Gamespot",
+    "category": "gaming",
+    "urlTemplate": "https://www.gamespot.com/profile/{}/",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "GeeksforGeeks",
+    "category": "social",
+    "urlTemplate": "https://auth.geeksforgeeks.org/user/{}",
+    "strategy": {
+      "type": "missing_markers",
+      "markers": [
+        "false   | GeeksforGeeks Profile"
+      ]
+    }
+  },
+  {
+    "name": "Genius (Artists)",
+    "category": "design",
+    "urlTemplate": "https://genius.com/artists/{}",
+    "usernameRegex": "^[a-zA-Z0-9]{5,50}$",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Genius (Users)",
+    "category": "social",
+    "urlTemplate": "https://genius.com/{}",
+    "usernameRegex": "^[a-zA-Z0-9]*?$",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "geocaching",
+    "category": "social",
+    "urlTemplate": "https://www.geocaching.com/p/default.aspx?u={}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Gesundheitsfrage",
+    "category": "social",
+    "urlTemplate": "https://www.gesundheitsfrage.net/nutzer/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "GetMyUni",
+    "category": "social",
+    "urlTemplate": "https://www.getmyuni.com/user/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Giant Bomb",
+    "category": "social",
+    "urlTemplate": "https://www.giantbomb.com/profile/{}/",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Giphy",
+    "category": "social",
+    "urlTemplate": "https://giphy.com/{}",
+    "strategy": {
+      "type": "missing_markers",
+      "markers": [
+        "<title> GIFs - Find &amp; Share on GIPHY</title>"
+      ]
+    }
+  },
+  {
+    "name": "GitBook",
+    "category": "developer",
+    "urlTemplate": "https://{}.gitbook.io/",
+    "usernameRegex": "^[\\w@-]+?$",
     "strategy": {
       "type": "status_code"
     }
@@ -216,72 +1479,20 @@
     }
   },
   {
-    "name": "MyAnimeList",
-    "category": "social",
-    "urlTemplate": "https://myanimelist.net/profile/{}",
-    "strategy": {
-      "type": "status_code"
-    }
-  },
-  {
-    "name": "Replit",
+    "name": "Gitee",
     "category": "developer",
-    "urlTemplate": "https://replit.com/@{}",
+    "urlTemplate": "https://gitee.com/{}",
     "strategy": {
       "type": "status_code"
     }
   },
   {
-    "name": "TradingView",
-    "category": "professional",
-    "urlTemplate": "https://www.tradingview.com/u/{}/",
-    "strategy": {
-      "type": "status_code"
-    }
-  },
-  {
-    "name": "Reddit",
-    "category": "social",
-    "urlTemplate": "https://www.reddit.com/user/{}",
-    "strategy": {
-      "type": "missing_markers",
-      "markers": [
-        "Sorry, nobody on Reddit goes by that name."
-      ]
-    }
-  },
-  {
-    "name": "Hacker News",
+    "name": "GitHub",
     "category": "developer",
-    "urlTemplate": "https://news.ycombinator.com/user?id={}",
+    "urlTemplate": "https://www.github.com/{}",
+    "usernameRegex": "^[a-zA-Z0-9](?:[a-zA-Z0-9]|-(?=[a-zA-Z0-9])){0,38}$",
     "strategy": {
-      "type": "missing_markers",
-      "markers": [
-        "No such user.",
-        "Sorry."
-      ]
-    }
-  },
-  {
-    "name": "DeviantArt",
-    "category": "design",
-    "urlTemplate": "https://www.deviantart.com/{}",
-    "strategy": {
-      "type": "missing_markers",
-      "markers": [
-        "Llama Not Found"
-      ]
-    }
-  },
-  {
-    "name": "Twitch",
-    "category": "video",
-    "urlTemplate": "https://www.twitch.tv/{}",
-    "strategy": {
-      "type": "missing_markers",
-      "markers": [
-        "content='Twitch is the world&#39;s leading video platform and community for gamers.'"
-      ]
+      "type": "status_code"
     }
   },
   {
@@ -297,60 +1508,55 @@
     }
   },
   {
-    "name": "Docker Hub",
+    "name": "GNOME VCS",
     "category": "developer",
-    "urlTemplate": "https://hub.docker.com/u/{}/",
-    "probeUrlTemplate": "https://hub.docker.com/v2/users/{}/",
+    "urlTemplate": "https://gitlab.gnome.org/{}",
+    "usernameRegex": "^(?!-)[a-zA-Z0-9_.-]{2,255}(?<!\\.)$",
     "strategy": {
-      "type": "status_code"
+      "type": "response_status"
     }
   },
   {
-    "name": "PyPI",
-    "category": "developer",
-    "urlTemplate": "https://pypi.org/user/{}",
-    "probeUrlTemplate": "https://pypi.org/_includes/administer-user-include/{}",
-    "strategy": {
-      "type": "status_code"
-    }
-  },
-  {
-    "name": "Linktree",
+    "name": "GoodReads",
     "category": "social",
-    "urlTemplate": "https://linktr.ee/{}",
-    "usernameRegex": "^[\\w\\.]{2,30}$",
-    "strategy": {
-      "type": "missing_markers",
-      "markers": [
-        "\"statusCode\":404"
-      ]
-    }
-  },
-  {
-    "name": "Wattpad",
-    "category": "blogging",
-    "urlTemplate": "https://www.wattpad.com/user/{}",
-    "probeUrlTemplate": "https://www.wattpad.com/api/v3/users/{}/",
+    "urlTemplate": "https://www.goodreads.com/{}",
     "strategy": {
       "type": "status_code"
     }
   },
   {
-    "name": "Pastebin",
+    "name": "Google Play",
     "category": "developer",
-    "urlTemplate": "https://pastebin.com/u/{}",
+    "urlTemplate": "https://play.google.com/store/apps/developer?id={}",
     "strategy": {
       "type": "missing_markers",
       "markers": [
-        "Not Found (#404)"
+        "the requested URL was not found on this server"
       ]
     }
   },
   {
-    "name": "Itch.io",
-    "category": "gaming",
-    "urlTemplate": "https://{}.itch.io/",
-    "usernameRegex": "^[\\w@-]+?$",
+    "name": "Gradle",
+    "category": "social",
+    "urlTemplate": "https://plugins.gradle.org/u/{}",
+    "usernameRegex": "^(?!-)[a-zA-Z0-9-]{3,}(?<!-)$",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Grailed",
+    "category": "social",
+    "urlTemplate": "https://www.grailed.com/{}",
+    "strategy": {
+      "type": "response_status"
+    }
+  },
+  {
+    "name": "Gravatar",
+    "category": "social",
+    "urlTemplate": "https://en.gravatar.com/{}",
+    "usernameRegex": "^((?!\\.).)*$",
     "strategy": {
       "type": "status_code"
     }
@@ -368,10 +1574,2690 @@
     }
   },
   {
+    "name": "Gutefrage",
+    "category": "social",
+    "urlTemplate": "https://www.gutefrage.net/nutzer/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "habr",
+    "category": "social",
+    "urlTemplate": "https://habr.com/ru/users/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Hackaday",
+    "category": "social",
+    "urlTemplate": "https://hackaday.io/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "HackenProof (Hackers)",
+    "category": "developer",
+    "urlTemplate": "https://hackenproof.com/hackers/{}",
+    "usernameRegex": "^[\\w-]{,34}$",
+    "strategy": {
+      "type": "missing_markers",
+      "markers": [
+        "Page not found"
+      ]
+    }
+  },
+  {
+    "name": "HackerEarth",
+    "category": "developer",
+    "urlTemplate": "https://hackerearth.com/@{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "HackerNews",
+    "category": "developer",
+    "urlTemplate": "https://news.ycombinator.com/user?id={}",
+    "strategy": {
+      "type": "missing_markers",
+      "markers": [
+        "No such user.",
+        "Sorry."
+      ]
+    }
+  },
+  {
+    "name": "HackerOne",
+    "category": "developer",
+    "urlTemplate": "https://hackerone.com/{}",
+    "strategy": {
+      "type": "missing_markers",
+      "markers": [
+        "Page not found"
+      ]
+    }
+  },
+  {
+    "name": "HackerRank",
+    "category": "developer",
+    "urlTemplate": "https://hackerrank.com/{}",
+    "usernameRegex": "^[^.]*?$",
+    "strategy": {
+      "type": "missing_markers",
+      "markers": [
+        "Something went wrong"
+      ]
+    }
+  },
+  {
+    "name": "HackerSploit",
+    "category": "developer",
+    "urlTemplate": "https://forum.hackersploit.org/u/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "HackMD",
+    "category": "social",
+    "urlTemplate": "https://hackmd.io/@{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "hackster",
+    "category": "social",
+    "urlTemplate": "https://www.hackster.io/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "HackTheBox",
+    "category": "social",
+    "urlTemplate": "https://forum.hackthebox.com/u/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Harvard Scholar",
+    "category": "knowledge",
+    "urlTemplate": "https://scholar.harvard.edu/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Hashnode",
+    "category": "social",
+    "urlTemplate": "https://hashnode.com/@{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Hive Blog",
+    "category": "blogging",
+    "urlTemplate": "https://hive.blog/@{}",
+    "strategy": {
+      "type": "missing_markers",
+      "markers": [
+        "<title>User Not Found - Hive</title>"
+      ]
+    }
+  },
+  {
+    "name": "Holopin",
+    "category": "social",
+    "urlTemplate": "https://holopin.io/@{}",
+    "probeUrlTemplate": "https://www.holopin.io/api/auth/username",
+    "requestMethod": "POST",
+    "requestPayload": {
+      "username": "{}"
+    },
+    "strategy": {
+      "type": "missing_markers",
+      "markers": [
+        "true"
+      ]
+    }
+  },
+  {
+    "name": "HotUKdeals",
+    "category": "social",
+    "urlTemplate": "https://www.hotukdeals.com/profile/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Houzz",
+    "category": "social",
+    "urlTemplate": "https://houzz.com/user/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "HubPages",
+    "category": "social",
+    "urlTemplate": "https://hubpages.com/@{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Hubski",
+    "category": "social",
+    "urlTemplate": "https://hubski.com/user/{}",
+    "strategy": {
+      "type": "missing_markers",
+      "markers": [
+        "No such user"
+      ]
+    }
+  },
+  {
+    "name": "HudsonRock",
+    "category": "social",
+    "urlTemplate": "https://cavalier.hudsonrock.com/api/json/v2/osint-tools/search-by-username?username={}",
+    "strategy": {
+      "type": "missing_markers",
+      "markers": [
+        "This username is not associated"
+      ]
+    }
+  },
+  {
+    "name": "Hugging Face",
+    "category": "social",
+    "urlTemplate": "https://huggingface.co/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "hunting",
+    "category": "social",
+    "urlTemplate": "https://www.hunting.ru/forum/members/?username={}",
+    "strategy": {
+      "type": "missing_markers",
+      "markers": [
+        "Указанный пользователь не найден. Пожалуйста, введите другое имя."
+      ]
+    }
+  },
+  {
+    "name": "Icons8 Community",
+    "category": "social",
+    "urlTemplate": "https://community.icons8.com/u/{}/summary",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "IFTTT",
+    "category": "social",
+    "urlTemplate": "https://www.ifttt.com/p/{}",
+    "usernameRegex": "^[A-Za-z0-9]{3,35}$",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Ifunny",
+    "category": "social",
+    "urlTemplate": "https://ifunny.co/user/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "igromania",
+    "category": "social",
+    "urlTemplate": "https://forum.igromania.ru/member.php?username={}",
+    "strategy": {
+      "type": "missing_markers",
+      "markers": [
+        "Пользователь не зарегистрирован и не имеет профиля для просмотра."
+      ]
+    }
+  },
+  {
+    "name": "ImgUp.cz",
+    "category": "social",
+    "urlTemplate": "https://imgup.cz/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Imgur",
+    "category": "social",
+    "urlTemplate": "https://imgur.com/user/{}",
+    "probeUrlTemplate": "https://api.imgur.com/account/v1/accounts/{}?client_id=546c25a59c58ad7",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "imood",
+    "category": "social",
+    "urlTemplate": "https://www.imood.com/users/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Instagram",
+    "category": "social",
+    "urlTemplate": "https://instagram.com/{}",
+    "probeUrlTemplate": "https://imginn.com/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Instapaper",
+    "category": "social",
+    "urlTemplate": "https://www.instapaper.com/p/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Instructables",
+    "category": "social",
+    "urlTemplate": "https://www.instructables.com/member/{}",
+    "probeUrlTemplate": "https://www.instructables.com/json-api/showAuthorExists?screenName={}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "interpals",
+    "category": "social",
+    "urlTemplate": "https://www.interpals.net/{}",
+    "strategy": {
+      "type": "missing_markers",
+      "markers": [
+        "The requested user does not exist or is inactive"
+      ]
+    }
+  },
+  {
+    "name": "Intigriti",
+    "category": "social",
+    "urlTemplate": "https://app.intigriti.com/profile/{}",
+    "probeUrlTemplate": "https://api.intigriti.com/user/public/profile/{}",
+    "usernameRegex": "[a-z0-9_]{1,25}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Ionic Forum",
+    "category": "social",
+    "urlTemplate": "https://forum.ionicframework.com/u/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "IRC-Galleria",
+    "category": "social",
+    "urlTemplate": "https://irc-galleria.net/user/{}",
+    "strategy": {
+      "type": "response_status"
+    }
+  },
+  {
+    "name": "irecommend",
+    "category": "social",
+    "urlTemplate": "https://irecommend.ru/users/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Issuu",
+    "category": "social",
+    "urlTemplate": "https://issuu.com/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Itch.io",
+    "category": "gaming",
+    "urlTemplate": "https://{}.itch.io/",
+    "usernameRegex": "^[\\w@-]+?$",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Itemfix",
+    "category": "social",
+    "urlTemplate": "https://www.itemfix.com/c/{}",
+    "strategy": {
+      "type": "missing_markers",
+      "markers": [
+        "<title>ItemFix - Channel: </title>"
+      ]
+    }
+  },
+  {
+    "name": "jbzd.com.pl",
+    "category": "social",
+    "urlTemplate": "https://jbzd.com.pl/uzytkownik/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Jellyfin Weblate",
+    "category": "social",
+    "urlTemplate": "https://translate.jellyfin.org/user/{}/",
+    "usernameRegex": "^[a-zA-Z0-9@._-]{1,150}$",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "jeuxvideo",
+    "category": "video",
+    "urlTemplate": "https://www.jeuxvideo.com/profil/{}",
+    "probeUrlTemplate": "https://www.jeuxvideo.com/profil/{}?mode=infos",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Jimdo",
+    "category": "social",
+    "urlTemplate": "https://{}.jimdosite.com",
+    "usernameRegex": "^[\\w@-]+?$",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Joplin Forum",
+    "category": "social",
+    "urlTemplate": "https://discourse.joplinapp.org/u/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Jupyter Community Forum",
+    "category": "social",
+    "urlTemplate": "https://discourse.jupyter.org/u/{}/summary",
+    "strategy": {
+      "type": "missing_markers",
+      "markers": [
+        "Oops! That page doesn’t exist or is private."
+      ]
+    }
+  },
+  {
+    "name": "Kaggle",
+    "category": "developer",
+    "urlTemplate": "https://www.kaggle.com/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "kaskus",
+    "category": "social",
+    "urlTemplate": "https://www.kaskus.co.id/@{}",
+    "probeUrlTemplate": "https://www.kaskus.co.id/api/users?username={}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Keybase",
+    "category": "developer",
+    "urlTemplate": "https://keybase.io/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Kick",
+    "category": "social",
+    "urlTemplate": "https://kick.com/{}",
+    "probeUrlTemplate": "https://kick.com/api/v2/channels/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Kik",
+    "category": "social",
+    "urlTemplate": "https://kik.me/{}",
+    "probeUrlTemplate": "https://ws2.kik.com/user/{}",
+    "strategy": {
+      "type": "missing_markers",
+      "markers": [
+        "The page you requested was not found"
+      ]
+    }
+  },
+  {
+    "name": "kofi",
+    "category": "social",
+    "urlTemplate": "https://ko-fi.com/{}",
+    "strategy": {
+      "type": "response_status"
+    }
+  },
+  {
+    "name": "Kongregate",
+    "category": "social",
+    "urlTemplate": "https://www.kongregate.com/accounts/{}",
+    "usernameRegex": "^[a-zA-Z][a-zA-Z0-9_-]*$",
+    "headers": {
+      "Accept": "text/html"
+    },
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Kvinneguiden",
+    "category": "social",
+    "urlTemplate": "https://forum.kvinneguiden.no",
+    "probeUrlTemplate": "https://forum.kvinneguiden.no/?app=core&module=system&controller=ajax&do=usernameExists&input={}",
+    "usernameRegex": "^[a-zA-Z0-9_.-]{3,18}$",
+    "strategy": {
+      "type": "missing_markers",
+      "markers": [
+        "{\"result\":\"ok\"}"
+      ]
+    }
+  },
+  {
+    "name": "kwork",
+    "category": "social",
+    "urlTemplate": "https://kwork.ru/user/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Laracast",
+    "category": "social",
+    "urlTemplate": "https://laracasts.com/@{}",
+    "usernameRegex": "^[a-zA-Z0-9_-]{3,}$",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "last.fm",
+    "category": "audio",
+    "urlTemplate": "https://last.fm/user/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Launchpad",
+    "category": "social",
+    "urlTemplate": "https://launchpad.net/~{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "leasehackr",
+    "category": "social",
+    "urlTemplate": "https://forum.leasehackr.com/u/{}/summary/",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "LeetCode",
+    "category": "developer",
+    "urlTemplate": "https://leetcode.com/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "LemmyWorld",
+    "category": "social",
+    "urlTemplate": "https://lemmy.world/u/{}",
+    "strategy": {
+      "type": "missing_markers",
+      "markers": [
+        "<h1>Error!</h1>"
+      ]
+    }
+  },
+  {
+    "name": "LessWrong",
+    "category": "social",
+    "urlTemplate": "https://www.lesswrong.com/users/{}",
+    "strategy": {
+      "type": "response_status"
+    }
+  },
+  {
+    "name": "Letterboxd",
+    "category": "social",
+    "urlTemplate": "https://letterboxd.com/{}",
+    "strategy": {
+      "type": "missing_markers",
+      "markers": [
+        "Sorry, we can’t find the page you’ve requested."
+      ]
+    }
+  },
+  {
+    "name": "LibraryThing",
+    "category": "social",
+    "urlTemplate": "https://www.librarything.com/profile/{}",
+    "headers": {
+      "Cookie": "LTAnonSessionID=3159599315; LTUnifiedCookie=%7B%22areyouhuman%22%3A1%7D; "
+    },
+    "strategy": {
+      "type": "missing_markers",
+      "markers": [
+        "<p>Error: This user doesn't exist</p>"
+      ]
+    }
+  },
+  {
+    "name": "Lichess",
+    "category": "gaming",
+    "urlTemplate": "https://lichess.org/@/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "LinkedIn",
+    "category": "professional",
+    "urlTemplate": "https://linkedin.com/in/{}",
+    "usernameRegex": "^[a-zA-Z0-9]{3,100}$",
+    "headers": {
+      "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+      "Accept-Language": "en-US,en;q=0.9",
+      "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8"
+    },
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Linktree",
+    "category": "social",
+    "urlTemplate": "https://linktr.ee/{}",
+    "usernameRegex": "^[\\w\\.]{2,30}$",
+    "strategy": {
+      "type": "missing_markers",
+      "markers": [
+        "\"statusCode\":404"
+      ]
+    }
+  },
+  {
+    "name": "LinuxFR.org",
+    "category": "social",
+    "urlTemplate": "https://linuxfr.org/users/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Listed",
+    "category": "social",
+    "urlTemplate": "https://listed.to/@{}",
+    "strategy": {
+      "type": "response_status"
+    }
+  },
+  {
+    "name": "LiveJournal",
+    "category": "social",
+    "urlTemplate": "https://{}.livejournal.com",
+    "usernameRegex": "^[a-zA-Z][a-zA-Z0-9_-]*$",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "livelib",
+    "category": "social",
+    "urlTemplate": "https://www.livelib.ru/reader/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Lobsters",
+    "category": "social",
+    "urlTemplate": "https://lobste.rs/u/{}",
+    "usernameRegex": "[A-Za-z0-9][A-Za-z0-9_-]{0,24}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "LOR",
+    "category": "social",
+    "urlTemplate": "https://www.linux.org.ru/people/{}/profile",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "LottieFiles",
+    "category": "social",
+    "urlTemplate": "https://lottiefiles.com/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Mamot",
+    "category": "social",
+    "urlTemplate": "https://mamot.fr/@{}",
+    "usernameRegex": "^[a-zA-Z0-9_]{1,30}$",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "mastodon.cloud",
+    "category": "social",
+    "urlTemplate": "https://mastodon.cloud/@{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "mastodon.social",
+    "category": "social",
+    "urlTemplate": "https://mastodon.social/@{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "mastodon.xyz",
+    "category": "social",
+    "urlTemplate": "https://mastodon.xyz/@{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Medium",
+    "category": "blogging",
+    "urlTemplate": "https://medium.com/@{}",
+    "probeUrlTemplate": "https://medium.com/feed/@{}",
+    "strategy": {
+      "type": "missing_markers",
+      "markers": [
+        "<body"
+      ]
+    }
+  },
+  {
+    "name": "Memrise",
+    "category": "social",
+    "urlTemplate": "https://www.memrise.com/user/{}/",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "mercadolivre",
+    "category": "social",
+    "urlTemplate": "https://www.mercadolivre.com.br/perfil/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "minds",
+    "category": "social",
+    "urlTemplate": "https://www.minds.com/{}/",
+    "probeUrlTemplate": "https://www.minds.com/api/v3/register/validate?username={}",
+    "strategy": {
+      "type": "missing_markers",
+      "markers": [
+        "\"valid\":true"
+      ]
+    }
+  },
+  {
+    "name": "Minecraft",
+    "category": "gaming",
+    "urlTemplate": "https://api.mojang.com/users/profiles/minecraft/{}",
+    "usernameRegex": "^.{1,25}$",
+    "strategy": {
+      "type": "missing_markers",
+      "markers": [
+        "Couldn't find any profile with name"
+      ]
+    }
+  },
+  {
+    "name": "MixCloud",
+    "category": "social",
+    "urlTemplate": "https://www.mixcloud.com/{}/",
+    "probeUrlTemplate": "https://api.mixcloud.com/{}/",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "MMORPG Forum",
+    "category": "social",
+    "urlTemplate": "https://forums.mmorpg.com/profile/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "moikrug",
+    "category": "social",
+    "urlTemplate": "https://moikrug.ru/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Monkeytype",
+    "category": "social",
+    "urlTemplate": "https://monkeytype.com/profile/{}",
+    "probeUrlTemplate": "https://api.monkeytype.com/users/{}/profile",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Motorradfrage",
+    "category": "social",
+    "urlTemplate": "https://www.motorradfrage.net/nutzer/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "mstdn.io",
+    "category": "social",
+    "urlTemplate": "https://mstdn.io/@{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "mstdn.social",
+    "category": "social",
+    "urlTemplate": "https://mstdn.social/@{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "MuseScore",
+    "category": "social",
+    "urlTemplate": "https://musescore.com/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "MyAnimeList",
+    "category": "social",
+    "urlTemplate": "https://myanimelist.net/profile/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Mydealz",
+    "category": "social",
+    "urlTemplate": "https://www.mydealz.de/profile/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Mydramalist",
+    "category": "social",
+    "urlTemplate": "https://www.mydramalist.com/profile/{}",
+    "strategy": {
+      "type": "missing_markers",
+      "markers": [
+        "The requested page was not found"
+      ]
+    }
+  },
+  {
+    "name": "MyMiniFactory",
+    "category": "social",
+    "urlTemplate": "https://www.myminifactory.com/users/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Myspace",
+    "category": "social",
+    "urlTemplate": "https://myspace.com/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "n8n Community",
+    "category": "social",
+    "urlTemplate": "https://community.n8n.io/u/{}/summary",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "nairaland.com",
+    "category": "social",
+    "urlTemplate": "https://www.nairaland.com/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "namuwiki",
+    "category": "knowledge",
+    "urlTemplate": "https://namu.wiki/w/%EC%82%AC%EC%9A%A9%EC%9E%90:{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "NationStates Nation",
+    "category": "social",
+    "urlTemplate": "https://nationstates.net/nation={}",
+    "strategy": {
+      "type": "missing_markers",
+      "markers": [
+        "Was this your nation? It may have ceased to exist due to inactivity, but can rise again!"
+      ]
+    }
+  },
+  {
+    "name": "NationStates Region",
+    "category": "social",
+    "urlTemplate": "https://nationstates.net/region={}",
+    "strategy": {
+      "type": "missing_markers",
+      "markers": [
+        "does not exist."
+      ]
+    }
+  },
+  {
+    "name": "Naver",
+    "category": "blogging",
+    "urlTemplate": "https://blog.naver.com/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Needrom",
+    "category": "social",
+    "urlTemplate": "https://www.needrom.com/author/{}/",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Newgrounds",
+    "category": "social",
+    "urlTemplate": "https://{}.newgrounds.com",
+    "usernameRegex": "^[a-zA-Z][a-zA-Z0-9_-]*$",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Nextcloud Forum",
+    "category": "social",
+    "urlTemplate": "https://help.nextcloud.com/u/{}/summary",
+    "usernameRegex": "^(?![.-])[a-zA-Z0-9_.-]{3,20}$",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "NICommunityForum",
+    "category": "social",
+    "urlTemplate": "https://community.native-instruments.com/profile/{}",
+    "strategy": {
+      "type": "missing_markers",
+      "markers": [
+        "The page you were looking for could not be found."
+      ]
+    }
+  },
+  {
+    "name": "Nightbot",
+    "category": "social",
+    "urlTemplate": "https://nightbot.tv/t/{}/commands",
+    "probeUrlTemplate": "https://api.nightbot.tv/1/channels/t/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Ninja Kiwi",
+    "category": "social",
+    "urlTemplate": "https://ninjakiwi.com/profile/{}",
+    "strategy": {
+      "type": "response_status"
+    }
+  },
+  {
+    "name": "NintendoLife",
+    "category": "social",
+    "urlTemplate": "https://www.nintendolife.com/users/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "NitroType",
+    "category": "social",
+    "urlTemplate": "https://www.nitrotype.com/racer/{}",
+    "strategy": {
+      "type": "missing_markers",
+      "markers": [
+        "<title>Nitro Type | Competitive Typing Game | Race Your Friends</title>"
+      ]
+    }
+  },
+  {
+    "name": "nnRU",
+    "category": "social",
+    "urlTemplate": "https://{}.www.nn.ru/",
+    "usernameRegex": "^[\\w@-]+?$",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "NotABug.org",
+    "category": "social",
+    "urlTemplate": "https://notabug.org/{}",
+    "probeUrlTemplate": "https://notabug.org/{}/followers",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "note",
+    "category": "social",
+    "urlTemplate": "https://note.com/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Nothing Community",
+    "category": "social",
+    "urlTemplate": "https://nothing.community/u/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "npm",
+    "category": "developer",
+    "urlTemplate": "https://www.npmjs.com/~{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Nyaa.si",
+    "category": "social",
+    "urlTemplate": "https://nyaa.si/user/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "ObservableHQ",
+    "category": "social",
+    "urlTemplate": "https://observablehq.com/@{}",
+    "strategy": {
+      "type": "missing_markers",
+      "markers": [
+        "Page not found"
+      ]
+    }
+  },
+  {
+    "name": "Odysee",
+    "category": "social",
+    "urlTemplate": "https://odysee.com/@{}",
+    "strategy": {
+      "type": "missing_markers",
+      "markers": [
+        "<link rel=\"canonical\" content=\"odysee.com\"/>"
+      ]
+    }
+  },
+  {
+    "name": "omg.lol",
+    "category": "social",
+    "urlTemplate": "https://{}.omg.lol",
+    "probeUrlTemplate": "https://api.omg.lol/address/{}/availability",
+    "strategy": {
+      "type": "missing_markers",
+      "markers": [
+        "\"available\": true"
+      ]
+    }
+  },
+  {
+    "name": "Open Collective",
+    "category": "social",
+    "urlTemplate": "https://opencollective.com/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "OpenGameArt",
+    "category": "gaming",
+    "urlTemplate": "https://opengameart.org/users/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "opennet",
+    "category": "social",
+    "urlTemplate": "https://www.opennet.ru/~{}",
+    "usernameRegex": "^[^-]*$",
+    "strategy": {
+      "type": "missing_markers",
+      "markers": [
+        "Имя участника не найдено"
+      ]
+    }
+  },
+  {
+    "name": "Opensource",
+    "category": "social",
+    "urlTemplate": "https://opensource.com/users/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "OpenStreetMap",
+    "category": "social",
+    "urlTemplate": "https://www.openstreetmap.org/user/{}",
+    "usernameRegex": "^[^.]*?$",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "osu!",
+    "category": "social",
+    "urlTemplate": "https://osu.ppy.sh/users/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "OurDJTalk",
+    "category": "social",
+    "urlTemplate": "https://ourdjtalk.com/members?username={}",
+    "strategy": {
+      "type": "missing_markers",
+      "markers": [
+        "The specified member cannot be found"
+      ]
+    }
+  },
+  {
+    "name": "Outgress",
+    "category": "social",
+    "urlTemplate": "https://outgress.com/agents/{}",
+    "strategy": {
+      "type": "missing_markers",
+      "markers": [
+        "Outgress - Error"
+      ]
+    }
+  },
+  {
+    "name": "Packagist",
+    "category": "social",
+    "urlTemplate": "https://packagist.org/packages/{}/",
+    "strategy": {
+      "type": "response_status"
+    }
+  },
+  {
+    "name": "Pastebin",
+    "category": "developer",
+    "urlTemplate": "https://pastebin.com/u/{}",
+    "strategy": {
+      "type": "missing_markers",
+      "markers": [
+        "Not Found (#404)"
+      ]
+    }
+  },
+  {
+    "name": "Patched",
+    "category": "social",
+    "urlTemplate": "https://patched.sh/User/{}",
+    "strategy": {
+      "type": "missing_markers",
+      "markers": [
+        "The member you specified is either invalid or doesn't exist."
+      ]
+    }
+  },
+  {
+    "name": "Patreon",
+    "category": "professional",
+    "urlTemplate": "https://www.patreon.com/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "PCGamer",
+    "category": "gaming",
+    "urlTemplate": "https://forums.pcgamer.com/members/?username={}",
+    "strategy": {
+      "type": "missing_markers",
+      "markers": [
+        "The specified member cannot be found. Please enter a member's entire name."
+      ]
+    }
+  },
+  {
+    "name": "PentesterLab",
+    "category": "social",
+    "urlTemplate": "https://pentesterlab.com/profile/{}",
+    "usernameRegex": "^[\\w]{4,30}$",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Pepperdeals",
+    "category": "social",
+    "urlTemplate": "https://www.pepperdeals.se/profile/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "PepperealsUS",
+    "category": "social",
+    "urlTemplate": "https://www.pepperdeals.com/profile/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "PepperNL",
+    "category": "social",
+    "urlTemplate": "https://nl.pepper.com/profile/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "PepperPL",
+    "category": "social",
+    "urlTemplate": "https://www.pepper.pl/profile/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Periscope",
+    "category": "social",
+    "urlTemplate": "https://www.periscope.tv/{}/",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "phpRU",
+    "category": "social",
+    "urlTemplate": "https://php.ru/forum/members/?username={}",
+    "strategy": {
+      "type": "missing_markers",
+      "markers": [
+        "Указанный пользователь не найден. Пожалуйста, введите другое имя."
+      ]
+    }
+  },
+  {
+    "name": "pikabu",
+    "category": "social",
+    "urlTemplate": "https://pikabu.ru/@{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Pinkbike",
+    "category": "social",
+    "urlTemplate": "https://www.pinkbike.com/u/{}/",
+    "usernameRegex": "^[^.]*?$",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Pinterest",
+    "category": "social",
+    "urlTemplate": "https://www.pinterest.com/{}/",
+    "probeUrlTemplate": "https://www.pinterest.com/oembed.json?url=https://www.pinterest.com/{}/",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "pixelfed.social",
+    "category": "social",
+    "urlTemplate": "https://pixelfed.social/{}/",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Platzi",
+    "category": "social",
+    "urlTemplate": "https://platzi.com/p/{}/",
+    "absentStatusCodes": [
+      404
+    ],
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "PlayStore",
+    "category": "developer",
+    "urlTemplate": "https://play.google.com/store/apps/developer?id={}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Playstrategy",
+    "category": "social",
+    "urlTemplate": "https://playstrategy.org/@/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Plurk",
+    "category": "social",
+    "urlTemplate": "https://www.plurk.com/{}",
+    "strategy": {
+      "type": "missing_markers",
+      "markers": [
+        "User Not Found!"
+      ]
+    }
+  },
+  {
+    "name": "Pokemon Showdown",
+    "category": "social",
+    "urlTemplate": "https://pokemonshowdown.com/users/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Polarsteps",
+    "category": "social",
+    "urlTemplate": "https://polarsteps.com/{}",
+    "probeUrlTemplate": "https://api.polarsteps.com/users/byusername/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Polygon",
+    "category": "social",
+    "urlTemplate": "https://www.polygon.com/users/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Polymart",
+    "category": "design",
+    "urlTemplate": "https://polymart.org/user/{}",
+    "strategy": {
+      "type": "response_status"
+    }
+  },
+  {
+    "name": "pr0gramm",
+    "category": "social",
+    "urlTemplate": "https://pr0gramm.com/user/{}",
+    "probeUrlTemplate": "https://pr0gramm.com/api/profile/info?name={}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Preisjaeger",
+    "category": "social",
+    "urlTemplate": "https://www.preisjaeger.at/profile/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "ProductHunt",
+    "category": "social",
+    "urlTemplate": "https://www.producthunt.com/@{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "prog.hu",
+    "category": "social",
+    "urlTemplate": "https://prog.hu/azonosito/info/{}",
+    "strategy": {
+      "type": "response_status"
+    }
+  },
+  {
+    "name": "programming.dev",
+    "category": "developer",
+    "urlTemplate": "https://programming.dev/u/{}",
+    "strategy": {
+      "type": "missing_markers",
+      "markers": [
+        "Error!"
+      ]
+    }
+  },
+  {
+    "name": "Promodescuentos",
+    "category": "social",
+    "urlTemplate": "https://www.promodescuentos.com/profile/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "PromoDJ",
+    "category": "social",
+    "urlTemplate": "https://promodj.com/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Pronouns.page",
+    "category": "social",
+    "urlTemplate": "https://pronouns.page/@{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "PSNProfiles.com",
+    "category": "social",
+    "urlTemplate": "https://psnprofiles.com/{}",
+    "strategy": {
+      "type": "response_status"
+    }
+  },
+  {
+    "name": "Pychess",
+    "category": "gaming",
+    "urlTemplate": "https://www.pychess.org/@/{}",
+    "strategy": {
+      "type": "missing_markers",
+      "markers": [
+        "404"
+      ]
+    }
+  },
+  {
+    "name": "PyPi",
+    "category": "developer",
+    "urlTemplate": "https://pypi.org/user/{}",
+    "probeUrlTemplate": "https://pypi.org/_includes/administer-user-include/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Python.org Discussions",
+    "category": "social",
+    "urlTemplate": "https://discuss.python.org/u/{}/summary",
+    "strategy": {
+      "type": "missing_markers",
+      "markers": [
+        "Oops! That page doesn’t exist or is private."
+      ]
+    }
+  },
+  {
+    "name": "Rajce.net",
+    "category": "social",
+    "urlTemplate": "https://{}.rajce.idnes.cz/",
+    "usernameRegex": "^[\\w@-]+?$",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Rarible",
+    "category": "social",
+    "urlTemplate": "https://rarible.com/marketplace/api/v4/urls/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Rate Your Music",
+    "category": "audio",
+    "urlTemplate": "https://rateyourmusic.com/~{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Rclone Forum",
+    "category": "social",
+    "urlTemplate": "https://forum.rclone.org/u/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Realmeye",
+    "category": "social",
+    "urlTemplate": "https://www.realmeye.com/player/{}",
+    "strategy": {
+      "type": "missing_markers",
+      "markers": [
+        "Sorry, but we either:"
+      ]
+    }
+  },
+  {
+    "name": "Redbubble",
+    "category": "social",
+    "urlTemplate": "https://www.redbubble.com/people/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Reddit",
+    "category": "social",
+    "urlTemplate": "https://www.reddit.com/user/{}",
+    "headers": {
+      "accept-language": "en-US,en;q=0.9"
+    },
+    "strategy": {
+      "type": "missing_markers",
+      "markers": [
+        "Sorry, nobody on Reddit goes by that name."
+      ]
+    }
+  },
+  {
+    "name": "Reisefrage",
+    "category": "social",
+    "urlTemplate": "https://www.reisefrage.net/nutzer/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Replit.com",
+    "category": "developer",
+    "urlTemplate": "https://replit.com/@{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "ResearchGate",
+    "category": "knowledge",
+    "urlTemplate": "https://www.researchgate.net/profile/{}",
+    "usernameRegex": "\\w+_\\w+",
+    "strategy": {
+      "type": "response_status"
+    }
+  },
+  {
+    "name": "ReverbNation",
+    "category": "social",
+    "urlTemplate": "https://www.reverbnation.com/{}",
+    "strategy": {
+      "type": "missing_markers",
+      "markers": [
+        "Sorry, we couldn't find that page"
+      ]
+    }
+  },
+  {
+    "name": "Roblox",
+    "category": "gaming",
+    "urlTemplate": "https://www.roblox.com/user.aspx?username={}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "RoyalCams",
+    "category": "social",
+    "urlTemplate": "https://royalcams.com/profile/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Ruby Forums",
+    "category": "social",
+    "urlTemplate": "https://ruby-forum.com/u/{}/summary",
+    "strategy": {
+      "type": "missing_markers",
+      "markers": [
+        "Oops! That page doesn’t exist or is private."
+      ]
+    }
+  },
+  {
+    "name": "RubyGems",
+    "category": "social",
+    "urlTemplate": "https://rubygems.org/profiles/{}",
+    "usernameRegex": "^[a-zA-Z][a-zA-Z0-9_-]{1,40}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Rumble",
+    "category": "social",
+    "urlTemplate": "https://rumble.com/user/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "RuneScape",
+    "category": "social",
+    "urlTemplate": "https://apps.runescape.com/runemetrics/app/overview/player/{}",
+    "probeUrlTemplate": "https://apps.runescape.com/runemetrics/profile/profile?user={}",
+    "usernameRegex": "^(?! )[\\w -]{1,12}(?<! )$",
+    "strategy": {
+      "type": "missing_markers",
+      "markers": [
+        "{\"error\":\"NO_PROFILE\",\"loggedIn\":\"false\"}"
+      ]
+    }
+  },
+  {
+    "name": "satsisRU",
+    "category": "social",
+    "urlTemplate": "https://satsis.info/user/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Sbazar.cz",
+    "category": "social",
+    "urlTemplate": "https://www.sbazar.cz/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Scratch",
+    "category": "social",
+    "urlTemplate": "https://scratch.mit.edu/users/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Scribd",
+    "category": "social",
+    "urlTemplate": "https://www.scribd.com/{}",
+    "strategy": {
+      "type": "missing_markers",
+      "markers": [
+        "Page not found"
+      ]
+    }
+  },
+  {
+    "name": "SEOForum",
+    "category": "social",
+    "urlTemplate": "https://seoforum.com/@{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "sessionize",
+    "category": "social",
+    "urlTemplate": "https://sessionize.com/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Shelf",
+    "category": "social",
+    "urlTemplate": "https://www.shelf.im/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "ShitpostBot5000",
+    "category": "social",
+    "urlTemplate": "https://www.shitpostbot.com/user/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Signal",
+    "category": "social",
+    "urlTemplate": "https://community.signalusers.org/u/{}",
+    "strategy": {
+      "type": "missing_markers",
+      "markers": [
+        "Oops! That page doesn’t exist or is private."
+      ]
+    }
+  },
+  {
+    "name": "Sketchfab",
+    "category": "social",
+    "urlTemplate": "https://sketchfab.com/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Slack",
+    "category": "social",
+    "urlTemplate": "https://{}.slack.com",
+    "usernameRegex": "^[a-zA-Z][a-zA-Z0-9_-]*$",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Slant",
+    "category": "social",
+    "urlTemplate": "https://www.slant.co/users/{}",
+    "usernameRegex": "^.{2,32}$",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Slashdot",
+    "category": "social",
+    "urlTemplate": "https://slashdot.org/~{}",
+    "strategy": {
+      "type": "missing_markers",
+      "markers": [
+        "user you requested does not exist"
+      ]
+    }
+  },
+  {
+    "name": "Slides",
+    "category": "social",
+    "urlTemplate": "https://slides.com/{}",
+    "absentStatusCodes": [
+      204
+    ],
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "SlideShare",
+    "category": "social",
+    "urlTemplate": "https://slideshare.net/{}",
+    "strategy": {
+      "type": "missing_markers",
+      "markers": [
+        "<title>Page no longer exists</title>"
+      ]
+    }
+  },
+  {
+    "name": "SmugMug",
+    "category": "social",
+    "urlTemplate": "https://{}.smugmug.com",
+    "usernameRegex": "^[a-zA-Z]{1,35}$",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Smule",
+    "category": "social",
+    "urlTemplate": "https://www.smule.com/{}",
+    "strategy": {
+      "type": "missing_markers",
+      "markers": [
+        "Smule | Page Not Found (404)"
+      ]
+    }
+  },
+  {
+    "name": "Snapchat",
+    "category": "social",
+    "urlTemplate": "https://www.snapchat.com/add/{}",
+    "usernameRegex": "^[a-z][a-z-_.]{3,15}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "social.tchncs.de",
+    "category": "social",
+    "urlTemplate": "https://social.tchncs.de/@{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "SOOP",
+    "category": "social",
+    "urlTemplate": "https://www.sooplive.co.kr/station/{}",
+    "probeUrlTemplate": "https://api-channel.sooplive.co.kr/v1.1/channel/{}/station",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "SoundCloud",
+    "category": "audio",
+    "urlTemplate": "https://soundcloud.com/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "SourceForge",
+    "category": "developer",
+    "urlTemplate": "https://sourceforge.net/u/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "SoylentNews",
+    "category": "social",
+    "urlTemplate": "https://soylentnews.org/~{}",
+    "strategy": {
+      "type": "missing_markers",
+      "markers": [
+        "The user you requested does not exist, no matter how much you wish this might be the case."
+      ]
+    }
+  },
+  {
+    "name": "SpaceHey",
+    "category": "social",
+    "urlTemplate": "https://spacehey.com/{}",
+    "strategy": {
+      "type": "missing_markers",
+      "markers": [
+        "Not Found (Error 404) | SpaceHey"
+      ]
+    }
+  },
+  {
+    "name": "SpeakerDeck",
+    "category": "social",
+    "urlTemplate": "https://speakerdeck.com/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Speedrun.com",
+    "category": "social",
+    "urlTemplate": "https://speedrun.com/users/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Spells8",
+    "category": "social",
+    "urlTemplate": "https://forum.spells8.com/u/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "spletnik",
+    "category": "social",
+    "urlTemplate": "https://spletnik.ru/user/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Splice",
+    "category": "social",
+    "urlTemplate": "https://splice.com/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Splits.io",
+    "category": "social",
+    "urlTemplate": "https://splits.io/users/{}",
+    "usernameRegex": "^[^.]*?$",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Sporcle",
+    "category": "social",
+    "urlTemplate": "https://www.sporcle.com/user/{}/people",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Sportlerfrage",
+    "category": "social",
+    "urlTemplate": "https://www.sportlerfrage.net/nutzer/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "SportsRU",
+    "category": "social",
+    "urlTemplate": "https://www.sports.ru/profile/{}/",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Spotify",
+    "category": "audio",
+    "urlTemplate": "https://open.spotify.com/user/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Star Citizen",
+    "category": "social",
+    "urlTemplate": "https://robertsspaceindustries.com/citizens/{}",
+    "strategy": {
+      "type": "missing_markers",
+      "markers": [
+        "404"
+      ]
+    }
+  },
+  {
+    "name": "Status Cafe",
+    "category": "social",
+    "urlTemplate": "https://status.cafe/users/{}",
+    "strategy": {
+      "type": "missing_markers",
+      "markers": [
+        "Page Not Found"
+      ]
+    }
+  },
+  {
+    "name": "Steam Community (Group)",
+    "category": "gaming",
+    "urlTemplate": "https://steamcommunity.com/groups/{}",
+    "strategy": {
+      "type": "missing_markers",
+      "markers": [
+        "No group could be retrieved for the given URL"
+      ]
+    }
+  },
+  {
+    "name": "Steam Community (User)",
+    "category": "gaming",
+    "urlTemplate": "https://steamcommunity.com/id/{}/",
+    "strategy": {
+      "type": "missing_markers",
+      "markers": [
+        "The specified profile could not be found"
+      ]
+    }
+  },
+  {
+    "name": "Strava",
+    "category": "social",
+    "urlTemplate": "https://www.strava.com/athletes/{}",
+    "usernameRegex": "^[^.]*?$",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "SublimeForum",
+    "category": "social",
+    "urlTemplate": "https://forum.sublimetext.com/u/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
     "name": "Substack",
     "category": "blogging",
     "urlTemplate": "https://{}.substack.com/",
     "usernameRegex": "^[a-zA-Z0-9][a-zA-Z0-9_-]{1,60}$",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "svidbook",
+    "category": "social",
+    "urlTemplate": "https://www.svidbook.ru/user/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "SWAPD",
+    "category": "social",
+    "urlTemplate": "https://swapd.co/u/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Telegram",
+    "category": "messaging",
+    "urlTemplate": "https://t.me/{}",
+    "usernameRegex": "^[a-zA-Z0-9_]{3,32}[^_]$",
+    "strategy": {
+      "type": "missing_markers",
+      "markers": [
+        "<title>Telegram Messenger</title>",
+        "If you have <strong>Telegram</strong>, you can contact <a class=\"tgme_username_link\" href=\"tg://resolve?domain="
+      ]
+    }
+  },
+  {
+    "name": "Tellonym.me",
+    "category": "social",
+    "urlTemplate": "https://tellonym.me/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Tenor",
+    "category": "social",
+    "urlTemplate": "https://tenor.com/users/{}",
+    "usernameRegex": "^[A-Za-z0-9_]{2,32}$",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Terraria Forums",
+    "category": "social",
+    "urlTemplate": "https://forums.terraria.org/index.php?search/42798315/&c[users]={}&o=relevance",
+    "strategy": {
+      "type": "missing_markers",
+      "markers": [
+        "The following members could not be found"
+      ]
+    }
+  },
+  {
+    "name": "TETR.IO",
+    "category": "social",
+    "urlTemplate": "https://ch.tetr.io/u/{}",
+    "probeUrlTemplate": "https://ch.tetr.io/api/users/{}",
+    "strategy": {
+      "type": "missing_markers",
+      "markers": [
+        "No such user!"
+      ]
+    }
+  },
+  {
+    "name": "ThemeForest",
+    "category": "social",
+    "urlTemplate": "https://themeforest.net/user/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "TheMovieDB",
+    "category": "social",
+    "urlTemplate": "https://www.themoviedb.org/u/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "threads",
+    "category": "social",
+    "urlTemplate": "https://www.threads.net/@{}",
+    "headers": {
+      "Sec-Fetch-Mode": "navigate"
+    },
+    "strategy": {
+      "type": "missing_markers",
+      "markers": [
+        "<title>Threads • Log in</title>"
+      ]
+    }
+  },
+  {
+    "name": "Tiendanube",
+    "category": "social",
+    "urlTemplate": "https://{}.mitiendanube.com/",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "TikTok",
+    "category": "social",
+    "urlTemplate": "https://www.tiktok.com/@{}",
+    "strategy": {
+      "type": "missing_markers",
+      "markers": [
+        "\"statusCode\":10221",
+        "Govt. of India decided to block 59 apps"
+      ]
+    }
+  },
+  {
+    "name": "tistory",
+    "category": "social",
+    "urlTemplate": "https://{}.tistory.com/",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Topcoder",
+    "category": "developer",
+    "urlTemplate": "https://profiles.topcoder.com/{}/",
+    "probeUrlTemplate": "https://api.topcoder.com/v5/members/{}",
+    "usernameRegex": "^[a-zA-Z0-9_.]+$",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Topmate",
+    "category": "social",
+    "urlTemplate": "https://topmate.io/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "toster",
+    "category": "social",
+    "urlTemplate": "https://www.toster.ru/user/{}/answers",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "TradingView",
+    "category": "professional",
+    "urlTemplate": "https://www.tradingview.com/u/{}/",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Trakt",
+    "category": "social",
+    "urlTemplate": "https://www.trakt.tv/users/{}",
+    "usernameRegex": "^[^.]*$",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "TRAKTRAIN",
+    "category": "social",
+    "urlTemplate": "https://traktrain.com/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "TrashboxRU",
+    "category": "social",
+    "urlTemplate": "https://trashbox.ru/users/{}",
+    "usernameRegex": "^[A-Za-z0-9_-]{3,16}$",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Trawelling",
+    "category": "social",
+    "urlTemplate": "https://traewelling.de/@{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Trello",
+    "category": "social",
+    "urlTemplate": "https://trello.com/{}",
+    "probeUrlTemplate": "https://trello.com/1/Members/{}",
+    "strategy": {
+      "type": "missing_markers",
+      "markers": [
+        "model not found"
+      ]
+    }
+  },
+  {
+    "name": "Trovo",
+    "category": "social",
+    "urlTemplate": "https://trovo.live/s/{}/",
+    "strategy": {
+      "type": "missing_markers",
+      "markers": [
+        "Uh Ohhh..."
+      ]
+    }
+  },
+  {
+    "name": "TryHackMe",
+    "category": "social",
+    "urlTemplate": "https://tryhackme.com/p/{}",
+    "probeUrlTemplate": "https://tryhackme.com/api/user/exist/{}",
+    "usernameRegex": "^[a-zA-Z0-9.]{1,16}$",
+    "strategy": {
+      "type": "missing_markers",
+      "markers": [
+        "{\"success\":false}"
+      ]
+    }
+  },
+  {
+    "name": "tumblr",
+    "category": "blogging",
+    "urlTemplate": "https://{}.tumblr.com/",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Tuna",
+    "category": "social",
+    "urlTemplate": "https://tuna.voicemod.net/user/{}",
+    "usernameRegex": "^[a-z0-9]{4,40}$",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Tweakers",
+    "category": "social",
+    "urlTemplate": "https://tweakers.net/gallery/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Twitch",
+    "category": "video",
+    "urlTemplate": "https://www.twitch.tv/{}",
+    "strategy": {
+      "type": "missing_markers",
+      "markers": [
+        "content='Twitch is the world&#39;s leading video platform and community for gamers.'"
+      ]
+    }
+  },
+  {
+    "name": "Twitter",
+    "category": "social",
+    "urlTemplate": "https://x.com/{}",
+    "probeUrlTemplate": "https://nitter.privacydev.net/{}",
+    "usernameRegex": "^[a-zA-Z0-9_]{1,15}$",
+    "strategy": {
+      "type": "missing_markers",
+      "markers": [
+        "<div class=\"error-panel\"><span>User ",
+        "<title>429 Too Many Requests</title>"
+      ]
+    }
+  },
+  {
+    "name": "Typeracer",
+    "category": "social",
+    "urlTemplate": "https://data.typeracer.com/pit/profile?user={}",
+    "strategy": {
+      "type": "missing_markers",
+      "markers": [
+        "Profile Not Found"
+      ]
+    }
+  },
+  {
+    "name": "uid",
+    "category": "social",
+    "urlTemplate": "https://uid.me/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Ultimate-Guitar",
+    "category": "social",
+    "urlTemplate": "https://ultimate-guitar.com/u/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Unsplash",
+    "category": "social",
+    "urlTemplate": "https://unsplash.com/@{}",
+    "usernameRegex": "^[a-z0-9_]{1,60}$",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Untappd",
+    "category": "social",
+    "urlTemplate": "https://untappd.com/user/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Valorant Forums",
+    "category": "social",
+    "urlTemplate": "https://valorantforums.com/u/{}",
+    "strategy": {
+      "type": "missing_markers",
+      "markers": [
+        "The page you requested could not be found."
+      ]
+    }
+  },
+  {
+    "name": "Velog",
+    "category": "social",
+    "urlTemplate": "https://velog.io/@{}/posts",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Velomania",
+    "category": "social",
+    "urlTemplate": "https://forum.velomania.ru/member.php?username={}",
+    "strategy": {
+      "type": "missing_markers",
+      "markers": [
+        "Пользователь не зарегистрирован и не имеет профиля для просмотра."
+      ]
+    }
+  },
+  {
+    "name": "Venmo",
+    "category": "social",
+    "urlTemplate": "https://account.venmo.com/u/{}",
+    "probeUrlTemplate": "https://test1.venmo.com/u/{}",
+    "headers": {
+      "Host": "account.venmo.com"
+    },
+    "strategy": {
+      "type": "missing_markers",
+      "markers": [
+        "Venmo | Page Not Found"
+      ]
+    }
+  },
+  {
+    "name": "Vero",
+    "category": "social",
+    "urlTemplate": "https://vero.co/{}",
+    "strategy": {
+      "type": "missing_markers",
+      "markers": [
+        "Not Found"
+      ]
+    }
+  },
+  {
+    "name": "Vimeo",
+    "category": "video",
+    "urlTemplate": "https://vimeo.com/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "VirusTotal",
+    "category": "social",
+    "urlTemplate": "https://www.virustotal.com/gui/user/{}",
+    "probeUrlTemplate": "https://www.virustotal.com/ui/users/{}/avatar",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Vjudge",
+    "category": "social",
+    "urlTemplate": "https://VJudge.net/user/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "VK",
+    "category": "social",
+    "urlTemplate": "https://vk.com/{}",
+    "strategy": {
+      "type": "response_status"
+    }
+  },
+  {
+    "name": "VLR",
+    "category": "social",
+    "urlTemplate": "https://www.vlr.gg/user/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "VSCO",
+    "category": "social",
+    "urlTemplate": "https://vsco.co/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Wakatime",
+    "category": "social",
+    "urlTemplate": "https://wakatime.com/@{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Warframe Market",
+    "category": "social",
+    "urlTemplate": "https://warframe.market/profile/{}",
+    "probeUrlTemplate": "https://api.warframe.market/v2/user/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Warrior Forum",
+    "category": "social",
+    "urlTemplate": "https://www.warriorforum.com/members/{}.html",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Wattpad",
+    "category": "blogging",
+    "urlTemplate": "https://www.wattpad.com/user/{}",
+    "probeUrlTemplate": "https://www.wattpad.com/api/v3/users/{}/",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Weblate",
+    "category": "social",
+    "urlTemplate": "https://hosted.weblate.org/user/{}/",
+    "usernameRegex": "^[a-zA-Z0-9@._-]{1,150}$",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "WebNode",
+    "category": "social",
+    "urlTemplate": "https://{}.webnode.cz/",
+    "usernameRegex": "^[\\w@-]+?$",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Weebly",
+    "category": "social",
+    "urlTemplate": "https://{}.weebly.com/",
+    "usernameRegex": "^[a-zA-Z0-9-]{1,63}$",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "WICG Forum",
+    "category": "social",
+    "urlTemplate": "https://discourse.wicg.io/u/{}/summary",
+    "usernameRegex": "^(?![.-])[a-zA-Z0-9_.-]{3,20}$",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Wikidot",
+    "category": "knowledge",
+    "urlTemplate": "https://www.wikidot.com/user:info/{}",
+    "strategy": {
+      "type": "missing_markers",
+      "markers": [
+        "User does not exist."
+      ]
+    }
+  },
+  {
+    "name": "Wikipedia",
+    "category": "knowledge",
+    "urlTemplate": "https://en.wikipedia.org/wiki/Special:CentralAuth/{}?uselang=qqx",
+    "strategy": {
+      "type": "missing_markers",
+      "markers": [
+        "centralauth-admin-nonexistent:"
+      ]
+    }
+  },
+  {
+    "name": "Windy",
+    "category": "social",
+    "urlTemplate": "https://community.windy.com/user/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Wix",
+    "category": "social",
+    "urlTemplate": "https://{}.wix.com",
+    "usernameRegex": "^[\\w@-]+?$",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "WolframalphaForum",
+    "category": "social",
+    "urlTemplate": "https://community.wolfram.com/web/{}/home",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Wordnik",
+    "category": "social",
+    "urlTemplate": "https://www.wordnik.com/users/{}",
+    "usernameRegex": "^[a-zA-Z0-9_.+-]{1,40}$",
+    "strategy": {
+      "type": "missing_markers",
+      "markers": [
+        "Page Not Found"
+      ]
+    }
+  },
+  {
+    "name": "WordPress",
+    "category": "blogging",
+    "urlTemplate": "https://{}.wordpress.com/",
+    "usernameRegex": "^[a-zA-Z][a-zA-Z0-9_-]*$",
+    "strategy": {
+      "type": "response_status"
+    }
+  },
+  {
+    "name": "WordPressOrg",
+    "category": "blogging",
+    "urlTemplate": "https://profiles.wordpress.org/{}/",
+    "strategy": {
+      "type": "response_status"
+    }
+  },
+  {
+    "name": "Wowhead",
+    "category": "social",
+    "urlTemplate": "https://wowhead.com/user={}",
+    "absentStatusCodes": [
+      404
+    ],
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "write.as",
+    "category": "social",
+    "urlTemplate": "https://write.as/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Wykop",
+    "category": "social",
+    "urlTemplate": "https://www.wykop.pl/ludzie/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Xbox Gamertag",
+    "category": "gaming",
+    "urlTemplate": "https://xboxgamertag.com/search/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "YandexMusic",
+    "category": "audio",
+    "urlTemplate": "https://music.yandex/users/{}/playlists",
+    "strategy": {
+      "type": "missing_markers",
+      "markers": [
+        "Ошибка 404",
+        "<meta name=\"description\" content=\"Открывайте новую музыку каждый день.",
+        "<input type=\"submit\" class=\"CheckboxCaptcha-Button\""
+      ]
+    }
+  },
+  {
+    "name": "YouNow",
+    "category": "social",
+    "urlTemplate": "https://www.younow.com/{}/",
+    "probeUrlTemplate": "https://api.younow.com/php/api/broadcast/info/user={}/",
+    "strategy": {
+      "type": "missing_markers",
+      "markers": [
+        "No users found"
+      ]
+    }
+  },
+  {
+    "name": "YouPic",
+    "category": "design",
+    "urlTemplate": "https://youpic.com/photographer/{}/",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "YouTube",
+    "category": "video",
+    "urlTemplate": "https://www.youtube.com/@{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "znanylekarz.pl",
+    "category": "social",
+    "urlTemplate": "https://www.znanylekarz.pl/{}",
     "strategy": {
       "type": "status_code"
     }

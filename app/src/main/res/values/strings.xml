@@ -183,6 +183,7 @@
     <string name="about_license_text">原项目 HunxByts/GhostTrack 的仓库中未包含 LICENSE 文件，未声明任何开源协议，默认保留所有权利。本应用为非官方移植，所有代码均为重写，仅功能对标原版四个菜单。</string>
     <string name="about_credits">开源库鸣谢</string>
     <string name="about_apache">Apache License 2.0</string>
+    <string name="about_mit">MIT License</string>
     <string name="about_sources">数据源</string>
     <string name="about_sources_text">IP 归属：ipwho.is · 本机 IP：ipify · IP 质量：ip-api.com · 号码元数据：Google libphonenumber</string>
 

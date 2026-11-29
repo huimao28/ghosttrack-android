@@ -216,6 +216,7 @@ fun AboutScreen(
                     CREDITS.forEach { name ->
                         InfoRow(name, apache)
                     }
+                    InfoRow("Sherlock Project site rules", stringResource(R.string.about_mit))
                     InfoRow(
                         "Google Play Billing Library",
                         stringResource(R.string.about_billing_license),

@@ -7,7 +7,9 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import okhttp3.OkHttpClient
+import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.Request
+import okhttp3.RequestBody.Companion.toRequestBody
 import java.net.UnknownHostException
 import java.net.SocketTimeoutException
 import java.util.concurrent.TimeUnit
@@ -41,8 +43,11 @@ sealed interface CheckStrategy {
     /** 页面包含任一标记 => 不存在；404 => 不存在；200 且无标记 => 存在 */
     data class MissingMarkers(val markers: List<String>) : CheckStrategy
 
-    /** 最终 URL 包含任一标记（如登录页） => 不存在；200 => 存在 */
+    /** 最终 URL 包含任一标记（如登录页） => 不存在；2xx => 存在 */
     data class RedirectMarkers(val markers: List<String>) : CheckStrategy
+
+    /** 不跟随跳转；原始响应为 2xx 时存在。 */
+    data object ResponseStatus : CheckStrategy
 }
 
 data class UsernameSite(
@@ -56,6 +61,10 @@ data class UsernameSite(
     val probeUrlTemplate: String? = null,
     /** Optional full-match regular expression for usernames accepted by this site. */
     val usernameRegex: String? = null,
+    val requestMethod: String = "GET",
+    val requestPayload: String? = null,
+    val headers: Map<String, String> = emptyMap(),
+    val absentStatusCodes: Set<Int> = emptySet(),
 )
 
 data class SiteResult(
@@ -104,22 +113,28 @@ fun evaluate(
     code: Int,
     finalUrl: String,
     body: String?,
-): CheckStatus = when (val strategy = site.strategy) {
+): CheckStatus = if (code == 401 || code == 403 || code == 429) {
+    CheckStatus.UNKNOWN
+} else when (val strategy = site.strategy) {
     is CheckStrategy.RedirectMarkers -> when {
         strategy.markers.any { finalUrl.contains(it, ignoreCase = true) } -> CheckStatus.NOT_FOUND
-        code == 200 -> CheckStatus.FOUND
+        code in 200..299 -> CheckStatus.FOUND
         else -> CheckStatus.UNKNOWN
     }
     is CheckStrategy.MissingMarkers -> when {
         code == 404 -> CheckStatus.NOT_FOUND
         body != null && strategy.markers.any { body.contains(it) } -> CheckStatus.NOT_FOUND
-        code == 200 -> CheckStatus.FOUND
+        code in 200..299 -> CheckStatus.FOUND
         else -> CheckStatus.UNKNOWN
     }
-    CheckStrategy.StatusCode -> when (code) {
-        200 -> CheckStatus.FOUND
-        404 -> CheckStatus.NOT_FOUND
+    CheckStrategy.StatusCode -> when {
+        code in 200..299 -> CheckStatus.FOUND
+        code in 300..599 -> CheckStatus.NOT_FOUND
         else -> CheckStatus.UNKNOWN
+    }
+    CheckStrategy.ResponseStatus -> when (code) {
+        in 200..299 -> CheckStatus.FOUND
+        else -> CheckStatus.NOT_FOUND
     }
 }
 
@@ -128,7 +143,7 @@ private const val BROWSER_UA =
         "(KHTML, like Gecko) Chrome/126.0 Mobile Safari/537.36"
 
 class UsernameChecker(
-    private val parallelism: Int = 6,
+    private val parallelism: Int = 12,
     client: OkHttpClient? = null,
 ) {
     private val client: OkHttpClient = client ?: OkHttpClient.Builder()
@@ -143,6 +158,10 @@ class UsernameChecker(
                 .build()
             chain.proceed(withUa)
         }
+        .build()
+    private val noRedirectClient: OkHttpClient = client.newBuilder()
+        .followRedirects(false)
+        .followSslRedirects(false)
         .build()
 
     /** 阻塞式检查单个站点。 */
@@ -162,8 +181,24 @@ class UsernameChecker(
         val probeUrl = (site.probeUrlTemplate ?: site.urlTemplate)
             .replace("{}", normalizedUsername)
         return try {
-            val request = Request.Builder().url(probeUrl).get().build()
-            client.newCall(request).execute().use { response ->
+            val requestBuilder = Request.Builder().url(probeUrl)
+            site.headers.forEach { (name, value) -> requestBuilder.header(name, value) }
+            val request = when (site.requestMethod) {
+                "POST" -> {
+                    val payload = site.requestPayload.orEmpty()
+                        .replace("{}", normalizedUsername)
+                    requestBuilder.post(
+                        payload.toRequestBody("application/json".toMediaType()),
+                    ).build()
+                }
+                else -> requestBuilder.get().build()
+            }
+            val requestClient = if (site.strategy == CheckStrategy.ResponseStatus) {
+                noRedirectClient
+            } else {
+                client
+            }
+            requestClient.newCall(request).execute().use { response ->
                 val finalUrl = response.request.url.toString()
                 // 只有需要正文标记的策略才读 body，避免下载无用大页面
                 val body = if (site.strategy is CheckStrategy.MissingMarkers) {
@@ -171,7 +206,11 @@ class UsernameChecker(
                 } else {
                     null
                 }
-                val status = evaluate(site, response.code, finalUrl, body)
+                val status = if (response.code in site.absentStatusCodes) {
+                    CheckStatus.NOT_FOUND
+                } else {
+                    evaluate(site, response.code, finalUrl, body)
+                }
                 val issue = if (status == CheckStatus.UNKNOWN) {
                     when (response.code) {
                         401, 403 -> CheckIssue.BLOCKED

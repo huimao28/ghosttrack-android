@@ -126,6 +126,19 @@ class UsernameLookupTest {
     }
 
     @Test
+    fun `response status uses original redirect response`() {
+        val site = statusSite.copy(strategy = CheckStrategy.ResponseStatus)
+        assertEquals(CheckStatus.FOUND, evaluate(site, 204, "https://example.com/u", null))
+        assertEquals(CheckStatus.NOT_FOUND, evaluate(site, 302, "https://example.com/u", null))
+    }
+
+    @Test
+    fun `blocked status remains unknown`() {
+        assertEquals(CheckStatus.UNKNOWN, evaluate(statusSite, 403, "https://example.com/u", null))
+        assertEquals(CheckStatus.UNKNOWN, evaluate(statusSite, 429, "https://example.com/u", null))
+    }
+
+    @Test
     fun `site username regex can skip incompatible names without network`() {
         val site = statusSite.copy(usernameRegex = "^[a-z]+$")
         val result = UsernameChecker().checkOne(site, "not.valid")
@@ -150,10 +163,12 @@ class UsernameLookupTest {
         val asset = File("src/main/assets/username_sites.json").readText()
         val parsed = UsernameSiteLoader.parse(asset)
 
-        assertEquals(41, parsed.size)
+        assertEquals(462, parsed.size)
         assertTrue(parsed.any { it.name == "GitLab" && it.probeUrlTemplate != null })
         assertTrue(parsed.any { it.name == "Reddit" && it.category == "social" })
         assertTrue(parsed.any { it.name == "Itch.io" && it.usernameRegex != null })
+        assertTrue(parsed.any { it.name == "Discord" && it.requestMethod == "POST" })
+        assertTrue(parsed.none { it.name.contains("Porn", ignoreCase = true) })
         assertEquals(parsed.size, parsed.map { it.name }.toSet().size)
     }
 

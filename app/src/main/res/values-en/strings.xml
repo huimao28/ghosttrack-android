@@ -183,6 +183,7 @@
     <string name="about_license_text">The original HunxByts/GhostTrack repository contains no LICENSE file and declares no open-source license; all rights reserved by default. This app is an unofficial port with fully rewritten code, matching only the four menus of the original.</string>
     <string name="about_credits">Open-source credits</string>
     <string name="about_apache">Apache License 2.0</string>
+    <string name="about_mit">MIT License</string>
     <string name="about_sources">Data sources</string>
     <string name="about_sources_text">IP geolocation: ipwho.is · My IP: ipify · IP quality: ip-api.com · Phone metadata: Google libphonenumber</string>
 

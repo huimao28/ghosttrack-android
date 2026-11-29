@@ -3,6 +3,7 @@ package com.huimao.ghosttrack.data.username
 import android.content.res.AssetManager
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonElement
 import java.io.InputStream
 import java.net.URI
 
@@ -16,6 +17,10 @@ private data class SiteConfig(
     val urlTemplate: String,
     val probeUrlTemplate: String? = null,
     val usernameRegex: String? = null,
+    val requestMethod: String = "GET",
+    val requestPayload: JsonElement? = null,
+    val headers: Map<String, String> = emptyMap(),
+    val absentStatusCodes: List<Int> = emptyList(),
     val strategy: StrategyConfig,
 )
 
@@ -82,6 +87,10 @@ private fun SiteConfig.toSite(index: Int): UsernameSite {
     }
     validateTemplate(urlTemplate, location, "URL")
     probeUrlTemplate?.let { validateTemplate(it, location, "probe URL") }
+    val placeholderCount = urlTemplate.countOccurrences("{}") +
+        (probeUrlTemplate?.countOccurrences("{}") ?: 0) +
+        (requestPayload?.toString()?.countOccurrences("{}") ?: 0)
+    require(placeholderCount > 0) { "$location must contain a username placeholder" }
     usernameRegex?.let { pattern ->
         require(pattern.isNotBlank()) { "$location has an empty username regex" }
         try {
@@ -89,6 +98,15 @@ private fun SiteConfig.toSite(index: Int): UsernameSite {
         } catch (e: IllegalArgumentException) {
             throw IllegalArgumentException("$location has an invalid username regex", e)
         }
+    }
+    require(requestMethod == "GET" || requestMethod == "POST") {
+        "$location has an unsupported request method"
+    }
+    require(requestMethod == "POST" || requestPayload == null) {
+        "$location GET request cannot have a payload"
+    }
+    headers.forEach { (name, value) ->
+        require(name.isNotBlank() && value.isNotBlank()) { "$location has an invalid header" }
     }
 
     val checkStrategy = when (strategy.type) {
@@ -98,6 +116,10 @@ private fun SiteConfig.toSite(index: Int): UsernameSite {
         }
         "missing_markers" -> CheckStrategy.MissingMarkers(strategy.validMarkers(location))
         "redirect_markers" -> CheckStrategy.RedirectMarkers(strategy.validMarkers(location))
+        "response_status" -> {
+            require(strategy.markers.isEmpty()) { "$location response_status cannot have markers" }
+            CheckStrategy.ResponseStatus
+        }
         else -> throw IllegalArgumentException("$location has unknown strategy '${strategy.type}'")
     }
     return UsernameSite(
@@ -107,12 +129,16 @@ private fun SiteConfig.toSite(index: Int): UsernameSite {
         normalizedCategory,
         probeUrlTemplate,
         usernameRegex,
+        requestMethod,
+        requestPayload?.toString(),
+        headers,
+        absentStatusCodes.toSet(),
     )
 }
 
 private fun validateTemplate(template: String, location: String, label: String) {
-    require(template.countOccurrences("{}") == 1) {
-        "$location $label must contain exactly one {} placeholder"
+    require(template.countOccurrences("{}") <= 1) {
+        "$location $label cannot contain multiple {} placeholders"
     }
     val uri = URI(template.replace("{}", "username"))
     require(uri.scheme.equals("https", ignoreCase = true) && !uri.host.isNullOrBlank()) {
