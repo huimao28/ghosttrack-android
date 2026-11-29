@@ -152,7 +152,10 @@ class UsernameLookupTest {
         val names = USERNAME_SITES.map { it.name }
         assertEquals(names.size, names.toSet().size)
         USERNAME_SITES.forEach { site ->
-            assertTrue("${site.name} 模板缺少 {}", site.urlTemplate.contains("{}"))
+            val hasUsernamePlaceholder = site.urlTemplate.contains("{}") ||
+                site.probeUrlTemplate?.contains("{}") == true ||
+                site.requestPayload?.contains("{}") == true
+            assertTrue("${site.name} 规则缺少用户名占位符", hasUsernamePlaceholder)
             assertTrue("${site.name} 模板不是 https", site.urlTemplate.startsWith("https://"))
             assertTrue("${site.name} 分类为空", site.category.isNotBlank())
         }
