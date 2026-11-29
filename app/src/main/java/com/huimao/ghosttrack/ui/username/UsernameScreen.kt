@@ -20,6 +20,7 @@ import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Help
+import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material3.Button
@@ -81,6 +82,7 @@ data class UsernameUiState(
     val total: Int = USERNAME_SITES.size,
     val results: List<SiteResult> = emptyList(),
     val searchedName: String = "",
+    val searchedCategory: String? = null,
 )
 
 class UsernameViewModel : ViewModel() {
@@ -105,6 +107,7 @@ class UsernameViewModel : ViewModel() {
             searching = true,
             total = sites.size,
             searchedName = name,
+            searchedCategory = category,
         )
         searchJob = scope.launch {
             // 结果批量刷新（最多每 400ms 一次），避免连续重组造成卡顿
@@ -135,6 +138,10 @@ class UsernameViewModel : ViewModel() {
         searchJob?.cancel()
         searchJob = null
         uiState = uiState.copy(searching = false)
+    }
+
+    fun clearResults() {
+        if (!uiState.searching) uiState = UsernameUiState()
     }
 
     override fun onCleared() {
@@ -204,6 +211,11 @@ fun UsernameScreen(
     var foundOnly by rememberSaveable { mutableStateOf(false) }
     var selectedCategory by rememberSaveable { mutableStateOf<String?>(null) }
     val categories = listOf<String?>(null) + USERNAME_SITES.map { it.category }.distinct()
+    val selectedSites = if (selectedCategory == null) {
+        USERNAME_SITES
+    } else {
+        USERNAME_SITES.filter { it.category == selectedCategory }
+    }
     val state = vm.uiState
     val context = LocalContext.current
     val clipboard = LocalClipboardManager.current
@@ -280,9 +292,22 @@ fun UsernameScreen(
                 items(categories, key = { it ?: "all" }) { category ->
                     FilterChip(
                         selected = selectedCategory == category,
-                        onClick = { if (!state.searching) selectedCategory = category },
+                        onClick = {
+                            if (!state.searching) {
+                                selectedCategory = category
+                                foundOnly = false
+                                vm.clearResults()
+                            }
+                        },
                         enabled = !state.searching,
-                        label = { Text(categoryLabel(category)) },
+                        label = {
+                            val count = if (category == null) {
+                                USERNAME_SITES.size
+                            } else {
+                                USERNAME_SITES.count { it.category == category }
+                            }
+                            Text("${categoryLabel(category)} · $count")
+                        },
                     )
                 }
             }
@@ -320,7 +345,7 @@ fun UsernameScreen(
                         Button(onClick = {
                             val report = textReport(
                                 state.searchedName,
-                                selectedCategory,
+                                state.searchedCategory,
                                 state.results,
                             )
                             val intent = Intent(Intent.ACTION_SEND).apply {
@@ -360,7 +385,7 @@ fun UsernameScreen(
                         TextButton(onClick = {
                             pendingExport = jsonReport(
                                 state.searchedName,
-                                selectedCategory,
+                                state.searchedCategory,
                                 state.results,
                             )
                             jsonLauncher.launch("ghosttrack_${state.searchedName}.json")
@@ -399,50 +424,86 @@ fun UsernameScreen(
                 contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
-                items(visibleResults, key = { it.site.name }) { result ->
-                    val style = statusStyle(result.status)
-                    val label = stringResource(style.labelRes)
-                    ListItem(
-                        headlineContent = { Text(result.site.name) },
-                        supportingContent = {
-                            Column {
-                                Text(
-                                    result.url,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                    style = MaterialTheme.typography.bodySmall,
-                                )
-                                issueText(result)?.let { issue ->
-                                    Text(
-                                        issue,
-                                        style = MaterialTheme.typography.labelMedium,
-                                        color = MaterialTheme.colorScheme.tertiary,
-                                    )
-                                }
-                            }
-                        },
-                        leadingContent = {
-                            Icon(style.icon, contentDescription = label, tint = style.color)
-                        },
-                        trailingContent = {
+                if (!state.searching && state.results.isEmpty()) {
+                    item(key = "available_header") {
+                        Column(modifier = Modifier.padding(vertical = 8.dp)) {
                             Text(
-                                label,
-                                style = MaterialTheme.typography.labelLarge,
-                                color = style.color,
+                                text = stringResource(
+                                    R.string.username_available_sites,
+                                    selectedSites.size,
+                                ),
+                                style = MaterialTheme.typography.titleMedium,
                             )
-                        },
-                        modifier = Modifier.clickable { context.openUrl(result.url) },
-                    )
+                            Text(
+                                text = stringResource(R.string.username_available_hint),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
+                    items(selectedSites, key = { "available_${it.name}" }) { site ->
+                        ListItem(
+                            headlineContent = { Text(site.name) },
+                            supportingContent = {
+                                Text(
+                                    categoryLabel(site.category),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            },
+                            leadingContent = {
+                                Icon(
+                                    Icons.Filled.Language,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.primary,
+                                )
+                            },
+                            trailingContent = {
+                                Text(
+                                    stringResource(R.string.username_ready),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.secondary,
+                                )
+                            },
+                        )
+                    }
+                } else {
+                    items(visibleResults, key = { it.site.name }) { result ->
+                        val style = statusStyle(result.status)
+                        val label = stringResource(style.labelRes)
+                        ListItem(
+                            headlineContent = { Text(result.site.name) },
+                            supportingContent = {
+                                Column {
+                                    Text(
+                                        result.url,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                        style = MaterialTheme.typography.bodySmall,
+                                    )
+                                    issueText(result)?.let { issue ->
+                                        Text(
+                                            issue,
+                                            style = MaterialTheme.typography.labelMedium,
+                                            color = MaterialTheme.colorScheme.tertiary,
+                                        )
+                                    }
+                                }
+                            },
+                            leadingContent = {
+                                Icon(style.icon, contentDescription = label, tint = style.color)
+                            },
+                            trailingContent = {
+                                Text(
+                                    label,
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = style.color,
+                                )
+                            },
+                            modifier = Modifier.clickable { context.openUrl(result.url) },
+                        )
+                    }
                 }
-            }
-
-            if (!state.searching && state.results.isEmpty()) {
-                Text(
-                    text = stringResource(R.string.username_empty, USERNAME_SITES.size),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(16.dp),
-                )
             }
         }
     }
