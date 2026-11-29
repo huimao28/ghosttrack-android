@@ -159,7 +159,7 @@ class UsernameChecker(
             chain.proceed(withUa)
         }
         .build()
-    private val noRedirectClient: OkHttpClient = client.newBuilder()
+    private val noRedirectClient: OkHttpClient = this.client.newBuilder()
         .followRedirects(false)
         .followSslRedirects(false)
         .build()
