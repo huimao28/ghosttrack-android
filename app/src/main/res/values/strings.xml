@@ -131,6 +131,8 @@
     <string name="username_stop">停止</string>
     <string name="username_filter_all">全部</string>
     <string name="username_filter_found">已找到 %1$d</string>
+    <string name="username_share">分享报告</string>
+    <string name="username_copy_found">复制命中链接</string>
     <string name="username_category_all">全部站点</string>
     <string name="username_category_social">社交</string>
     <string name="username_category_developer">开发者</string>

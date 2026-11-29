@@ -131,6 +131,8 @@
     <string name="username_stop">Stop</string>
     <string name="username_filter_all">All</string>
     <string name="username_filter_found">Found %1$d</string>
+    <string name="username_share">Share report</string>
+    <string name="username_copy_found">Copy found links</string>
     <string name="username_category_all">All sites</string>
     <string name="username_category_social">Social</string>
     <string name="username_category_developer">Developer</string>

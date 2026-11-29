@@ -1,5 +1,6 @@
 package com.huimao.ghosttrack.ui.username
 
+import android.content.Intent
 import android.os.SystemClock
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -14,6 +15,9 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Cancel
+import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Help
 import androidx.compose.material.icons.filled.Search
@@ -24,6 +28,8 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.ListItem
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -32,22 +38,31 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.huimao.ghosttrack.R
 import com.huimao.ghosttrack.data.username.CheckIssue
 import com.huimao.ghosttrack.data.username.CheckStatus
 import com.huimao.ghosttrack.data.username.SiteResult
+import com.huimao.ghosttrack.data.username.csvReport
+import com.huimao.ghosttrack.data.username.foundLinks
+import com.huimao.ghosttrack.data.username.jsonReport
+import com.huimao.ghosttrack.data.username.textReport
 import com.huimao.ghosttrack.data.username.USERNAME_SITES
 import com.huimao.ghosttrack.data.username.UsernameChecker
 import com.huimao.ghosttrack.ui.components.openUrl
@@ -191,6 +206,18 @@ fun UsernameScreen(
     val categories = listOf<String?>(null) + USERNAME_SITES.map { it.category }.distinct()
     val state = vm.uiState
     val context = LocalContext.current
+    val clipboard = LocalClipboardManager.current
+    var pendingExport by remember { mutableStateOf("") }
+    val csvLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("text/csv"),
+    ) { uri ->
+        uri?.let { context.contentResolver.openOutputStream(it)?.bufferedWriter()?.use { writer -> writer.write(pendingExport) } }
+    }
+    val jsonLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("application/json"),
+    ) { uri ->
+        uri?.let { context.contentResolver.openOutputStream(it)?.bufferedWriter()?.use { writer -> writer.write(pendingExport) } }
+    }
     val foundCount = state.results.count { it.status == CheckStatus.FOUND }
     val visibleResults = if (foundOnly) {
         state.results.filter { it.status == CheckStatus.FOUND }
@@ -284,11 +311,72 @@ fun UsernameScreen(
                 }
             }
 
+            if (!state.searching && state.results.isNotEmpty()) {
+                LazyRow(
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    item {
+                        Button(onClick = {
+                            val report = textReport(
+                                state.searchedName,
+                                selectedCategory,
+                                state.results,
+                            )
+                            val intent = Intent(Intent.ACTION_SEND).apply {
+                                type = "text/plain"
+                                putExtra(Intent.EXTRA_SUBJECT, "GhostTrack · ${state.searchedName}")
+                                putExtra(Intent.EXTRA_TEXT, report)
+                            }
+                            context.startActivity(
+                                Intent.createChooser(intent, context.getString(R.string.username_share)),
+                            )
+                        }) {
+                            Icon(Icons.Filled.Share, contentDescription = null)
+                            Text(stringResource(R.string.username_share))
+                        }
+                    }
+                    item {
+                        OutlinedButton(
+                            enabled = foundCount > 0,
+                            onClick = {
+                                clipboard.setText(AnnotatedString(foundLinks(state.results)))
+                            },
+                        ) {
+                            Icon(Icons.Filled.ContentCopy, contentDescription = null)
+                            Text(stringResource(R.string.username_copy_found))
+                        }
+                    }
+                    item {
+                        TextButton(onClick = {
+                            pendingExport = csvReport(state.results)
+                            csvLauncher.launch("ghosttrack_${state.searchedName}.csv")
+                        }) {
+                            Icon(Icons.Filled.Download, contentDescription = null)
+                            Text("CSV")
+                        }
+                    }
+                    item {
+                        TextButton(onClick = {
+                            pendingExport = jsonReport(
+                                state.searchedName,
+                                selectedCategory,
+                                state.results,
+                            )
+                            jsonLauncher.launch("ghosttrack_${state.searchedName}.json")
+                        }) {
+                            Icon(Icons.Filled.Download, contentDescription = null)
+                            Text("JSON")
+                        }
+                    }
+                }
+            }
+
             if (state.results.isNotEmpty()) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                        .padding(horizontal = 16.dp, vertical = 4.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     FilterChip(
