@@ -51,6 +51,8 @@ data class UsernameSite(
     val strategy: CheckStrategy,
     /** Stable, non-localized category identifier from username_sites.json. */
     val category: String = "uncategorized",
+    /** Optional endpoint used only for detection; results still open [urlTemplate]. */
+    val probeUrlTemplate: String? = null,
 )
 
 data class SiteResult(
@@ -143,8 +145,10 @@ class UsernameChecker(
     /** 阻塞式检查单个站点。 */
     fun checkOne(site: UsernameSite, username: String): SiteResult {
         val url = site.urlTemplate.replace("{}", username.trim())
+        val probeUrl = (site.probeUrlTemplate ?: site.urlTemplate)
+            .replace("{}", username.trim())
         return try {
-            val request = Request.Builder().url(url).get().build()
+            val request = Request.Builder().url(probeUrl).get().build()
             client.newCall(request).execute().use { response ->
                 val finalUrl = response.request.url.toString()
                 // 只有需要正文标记的策略才读 body，避免下载无用大页面

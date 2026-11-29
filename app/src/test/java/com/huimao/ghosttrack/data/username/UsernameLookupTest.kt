@@ -137,12 +137,14 @@ class UsernameLookupTest {
     }
 
     @Test
-    fun `asset catalogue parses to the existing 15 sites`() {
+    fun `asset catalogue parses expanded site rules`() {
         val asset = File("src/main/assets/username_sites.json").readText()
         val parsed = UsernameSiteLoader.parse(asset)
 
-        assertEquals(15, parsed.size)
-        assertEquals(FALLBACK_USERNAME_SITES, parsed)
+        assertEquals(35, parsed.size)
+        assertTrue(parsed.any { it.name == "GitLab" && it.probeUrlTemplate != null })
+        assertTrue(parsed.any { it.name == "Reddit" && it.category == "social" })
+        assertEquals(parsed.size, parsed.map { it.name }.toSet().size)
     }
 
     @Test

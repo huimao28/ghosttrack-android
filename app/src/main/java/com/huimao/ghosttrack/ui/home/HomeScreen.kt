@@ -30,16 +30,18 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.huimao.ghosttrack.R
-import com.huimao.ghosttrack.data.username.USERNAME_SITES
+import com.huimao.ghosttrack.data.username.UsernameSiteLoader
 
 private data class Feature(
     val title: String,
@@ -57,11 +59,15 @@ fun HomeScreen(
     modifier: Modifier = Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
+    val context = LocalContext.current
+    val usernameSiteCount = remember(context) {
+        UsernameSiteLoader.load(context.assets).size
+    }
     val features = listOf(
         Feature(stringResource(R.string.feat_ip_title), stringResource(R.string.feat_ip_desc), Icons.Filled.LocationOn, colors.primary, onOpenIp),
         Feature(stringResource(R.string.feat_myip_title), stringResource(R.string.feat_myip_desc), Icons.Filled.Public, colors.secondary, onOpenIp),
         Feature(stringResource(R.string.feat_phone_title), stringResource(R.string.feat_phone_desc), Icons.Filled.Smartphone, colors.tertiary, onOpenPhone),
-        Feature(stringResource(R.string.feat_username_title), stringResource(R.string.feat_username_desc, USERNAME_SITES.size), Icons.Filled.PersonSearch, colors.primary, onOpenUsername),
+        Feature(stringResource(R.string.feat_username_title), stringResource(R.string.feat_username_desc, usernameSiteCount), Icons.Filled.PersonSearch, colors.primary, onOpenUsername),
     )
 
     LazyColumn(

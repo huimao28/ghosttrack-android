@@ -3,90 +3,315 @@
     "name": "GitHub",
     "category": "developer",
     "urlTemplate": "https://api.github.com/users/{}",
-    "strategy": { "type": "status_code" }
+    "strategy": {
+      "type": "status_code"
+    }
   },
   {
     "name": "X",
     "category": "social",
     "urlTemplate": "https://x.com/{}",
-    "strategy": { "type": "status_code" }
+    "strategy": {
+      "type": "status_code"
+    }
   },
   {
     "name": "Instagram",
     "category": "social",
     "urlTemplate": "https://www.instagram.com/{}/",
-    "strategy": { "type": "redirect_markers", "markers": ["accounts/login"] }
+    "strategy": {
+      "type": "redirect_markers",
+      "markers": [
+        "accounts/login"
+      ]
+    }
   },
   {
     "name": "TikTok",
     "category": "social",
     "urlTemplate": "https://www.tiktok.com/@{}",
-    "strategy": { "type": "missing_markers", "markers": ["\"statusCode\":10221"] }
+    "strategy": {
+      "type": "missing_markers",
+      "markers": [
+        "\"statusCode\":10221"
+      ]
+    }
   },
   {
     "name": "YouTube",
     "category": "video",
     "urlTemplate": "https://www.youtube.com/@{}",
-    "strategy": { "type": "status_code" }
+    "strategy": {
+      "type": "status_code"
+    }
   },
   {
     "name": "Facebook",
     "category": "social",
     "urlTemplate": "https://www.facebook.com/{}",
-    "strategy": { "type": "redirect_markers", "markers": ["/login", "login.php"] }
+    "strategy": {
+      "type": "redirect_markers",
+      "markers": [
+        "/login",
+        "login.php"
+      ]
+    }
   },
   {
     "name": "Snapchat",
     "category": "social",
     "urlTemplate": "https://www.snapchat.com/@{}",
-    "strategy": { "type": "status_code" }
+    "strategy": {
+      "type": "status_code"
+    }
   },
   {
     "name": "Telegram",
     "category": "messaging",
     "urlTemplate": "https://t.me/{}",
-    "strategy": { "type": "missing_markers", "markers": ["Telegram: Contact @"] }
+    "strategy": {
+      "type": "missing_markers",
+      "markers": [
+        "Telegram: Contact @"
+      ]
+    }
   },
   {
     "name": "Pinterest",
     "category": "social",
     "urlTemplate": "https://www.pinterest.com/{}/",
-    "strategy": { "type": "missing_markers", "markers": ["User not found"] }
+    "strategy": {
+      "type": "missing_markers",
+      "markers": [
+        "User not found"
+      ]
+    }
   },
   {
     "name": "Tumblr",
     "category": "blogging",
     "urlTemplate": "https://www.tumblr.com/{}",
-    "strategy": { "type": "status_code" }
+    "strategy": {
+      "type": "status_code"
+    }
   },
   {
     "name": "Dribbble",
     "category": "design",
     "urlTemplate": "https://www.dribbble.com/{}",
-    "strategy": { "type": "status_code" }
+    "strategy": {
+      "type": "status_code"
+    }
   },
   {
     "name": "SoundCloud",
     "category": "audio",
     "urlTemplate": "https://soundcloud.com/{}",
-    "strategy": { "type": "status_code" }
+    "strategy": {
+      "type": "status_code"
+    }
   },
   {
     "name": "Quora",
     "category": "knowledge",
     "urlTemplate": "https://www.quora.com/profile/{}",
-    "strategy": { "type": "status_code" }
+    "strategy": {
+      "type": "status_code"
+    }
   },
   {
     "name": "Behance",
     "category": "design",
     "urlTemplate": "https://www.behance.net/{}",
-    "strategy": { "type": "status_code" }
+    "strategy": {
+      "type": "status_code"
+    }
   },
   {
     "name": "LinkedIn",
     "category": "professional",
     "urlTemplate": "https://www.linkedin.com/in/{}",
-    "strategy": { "type": "status_code" }
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Codeberg",
+    "category": "developer",
+    "urlTemplate": "https://codeberg.org/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Vimeo",
+    "category": "video",
+    "urlTemplate": "https://vimeo.com/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Flickr",
+    "category": "social",
+    "urlTemplate": "https://www.flickr.com/people/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Keybase",
+    "category": "developer",
+    "urlTemplate": "https://keybase.io/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Spotify",
+    "category": "audio",
+    "urlTemplate": "https://open.spotify.com/user/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Patreon",
+    "category": "professional",
+    "urlTemplate": "https://www.patreon.com/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Kaggle",
+    "category": "developer",
+    "urlTemplate": "https://www.kaggle.com/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "About.me",
+    "category": "professional",
+    "urlTemplate": "https://about.me/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Disqus",
+    "category": "social",
+    "urlTemplate": "https://disqus.com/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Gitea",
+    "category": "developer",
+    "urlTemplate": "https://gitea.com/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "MyAnimeList",
+    "category": "social",
+    "urlTemplate": "https://myanimelist.net/profile/{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Replit",
+    "category": "developer",
+    "urlTemplate": "https://replit.com/@{}",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "TradingView",
+    "category": "professional",
+    "urlTemplate": "https://www.tradingview.com/u/{}/",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Reddit",
+    "category": "social",
+    "urlTemplate": "https://www.reddit.com/user/{}",
+    "strategy": {
+      "type": "missing_markers",
+      "markers": [
+        "Sorry, nobody on Reddit goes by that name."
+      ]
+    }
+  },
+  {
+    "name": "Hacker News",
+    "category": "developer",
+    "urlTemplate": "https://news.ycombinator.com/user?id={}",
+    "strategy": {
+      "type": "missing_markers",
+      "markers": [
+        "No such user.",
+        "Sorry."
+      ]
+    }
+  },
+  {
+    "name": "DeviantArt",
+    "category": "design",
+    "urlTemplate": "https://www.deviantart.com/{}",
+    "strategy": {
+      "type": "missing_markers",
+      "markers": [
+        "Llama Not Found"
+      ]
+    }
+  },
+  {
+    "name": "Twitch",
+    "category": "video",
+    "urlTemplate": "https://www.twitch.tv/{}",
+    "strategy": {
+      "type": "missing_markers",
+      "markers": [
+        "content='Twitch is the world&#39;s leading video platform and community for gamers.'"
+      ]
+    }
+  },
+  {
+    "name": "GitLab",
+    "category": "developer",
+    "urlTemplate": "https://gitlab.com/{}",
+    "probeUrlTemplate": "https://gitlab.com/api/v4/users?username={}",
+    "strategy": {
+      "type": "missing_markers",
+      "markers": [
+        "[]"
+      ]
+    }
+  },
+  {
+    "name": "Docker Hub",
+    "category": "developer",
+    "urlTemplate": "https://hub.docker.com/u/{}/",
+    "probeUrlTemplate": "https://hub.docker.com/v2/users/{}/",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "PyPI",
+    "category": "developer",
+    "urlTemplate": "https://pypi.org/user/{}",
+    "probeUrlTemplate": "https://pypi.org/_includes/administer-user-include/{}",
+    "strategy": {
+      "type": "status_code"
+    }
   }
 ]

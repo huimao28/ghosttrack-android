@@ -14,6 +14,7 @@ private data class SiteConfig(
     val name: String,
     val category: String,
     val urlTemplate: String,
+    val probeUrlTemplate: String? = null,
     val strategy: StrategyConfig,
 )
 
@@ -78,13 +79,8 @@ private fun SiteConfig.toSite(index: Int): UsernameSite {
     require(normalizedCategory.matches(Regex("[a-z][a-z0-9_-]*"))) {
         "$location has an invalid category"
     }
-    require(urlTemplate.countOccurrences("{}") == 1) {
-        "$location must contain exactly one {} placeholder"
-    }
-    val probeUri = URI(urlTemplate.replace("{}", "username"))
-    require(probeUri.scheme.equals("https", ignoreCase = true) && !probeUri.host.isNullOrBlank()) {
-        "$location must use an absolute HTTPS URL"
-    }
+    validateTemplate(urlTemplate, location, "URL")
+    probeUrlTemplate?.let { validateTemplate(it, location, "probe URL") }
 
     val checkStrategy = when (strategy.type) {
         "status_code" -> {
@@ -95,7 +91,23 @@ private fun SiteConfig.toSite(index: Int): UsernameSite {
         "redirect_markers" -> CheckStrategy.RedirectMarkers(strategy.validMarkers(location))
         else -> throw IllegalArgumentException("$location has unknown strategy '${strategy.type}'")
     }
-    return UsernameSite(normalizedName, urlTemplate, checkStrategy, normalizedCategory)
+    return UsernameSite(
+        normalizedName,
+        urlTemplate,
+        checkStrategy,
+        normalizedCategory,
+        probeUrlTemplate,
+    )
+}
+
+private fun validateTemplate(template: String, location: String, label: String) {
+    require(template.countOccurrences("{}") == 1) {
+        "$location $label must contain exactly one {} placeholder"
+    }
+    val uri = URI(template.replace("{}", "username"))
+    require(uri.scheme.equals("https", ignoreCase = true) && !uri.host.isNullOrBlank()) {
+        "$location $label must use an absolute HTTPS URL"
+    }
 }
 
 private fun StrategyConfig.validMarkers(location: String): List<String> {

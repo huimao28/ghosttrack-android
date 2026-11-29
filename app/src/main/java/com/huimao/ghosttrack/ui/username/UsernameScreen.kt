@@ -1,5 +1,6 @@
 package com.huimao.ghosttrack.ui.username
 
+import android.app.Application
 import android.content.Intent
 import android.os.SystemClock
 import androidx.compose.foundation.clickable
@@ -54,7 +55,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.lifecycle.ViewModel
+import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.huimao.ghosttrack.R
 import com.huimao.ghosttrack.data.username.CheckIssue
@@ -64,8 +65,9 @@ import com.huimao.ghosttrack.data.username.csvReport
 import com.huimao.ghosttrack.data.username.foundLinks
 import com.huimao.ghosttrack.data.username.jsonReport
 import com.huimao.ghosttrack.data.username.textReport
-import com.huimao.ghosttrack.data.username.USERNAME_SITES
 import com.huimao.ghosttrack.data.username.UsernameChecker
+import com.huimao.ghosttrack.data.username.UsernameSite
+import com.huimao.ghosttrack.data.username.UsernameSiteLoader
 import com.huimao.ghosttrack.ui.components.openUrl
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -79,33 +81,35 @@ import java.util.Collections
 data class UsernameUiState(
     val searching: Boolean = false,
     val done: Int = 0,
-    val total: Int = USERNAME_SITES.size,
+    val total: Int = 0,
     val results: List<SiteResult> = emptyList(),
     val searchedName: String = "",
     val searchedCategory: String? = null,
 )
 
-class UsernameViewModel : ViewModel() {
-    var uiState by mutableStateOf(UsernameUiState())
+class UsernameViewModel(application: Application) : AndroidViewModel(application) {
+    val sites: List<UsernameSite> = UsernameSiteLoader.load(application.assets)
+
+    var uiState by mutableStateOf(UsernameUiState(total = sites.size))
         private set
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val checker = UsernameChecker()
     private var searchJob: Job? = null
     private val siteOrder: Map<String, Int> =
-        USERNAME_SITES.withIndex().associate { (i, s) -> s.name to i }
+        sites.withIndex().associate { (i, site) -> site.name to i }
 
     fun search(username: String, category: String?) {
         val name = username.trim()
         if (name.isEmpty() || uiState.searching) return
-        val sites = if (category == null) {
-            USERNAME_SITES
+        val selectedSites = if (category == null) {
+            sites
         } else {
-            USERNAME_SITES.filter { it.category == category }
+            sites.filter { it.category == category }
         }
         uiState = UsernameUiState(
             searching = true,
-            total = sites.size,
+            total = selectedSites.size,
             searchedName = name,
             searchedCategory = category,
         )
@@ -119,10 +123,10 @@ class UsernameViewModel : ViewModel() {
                 uiState = uiState.copy(done = snapshot.size, results = sorted)
             }
             withContext(Dispatchers.IO) {
-                checker.checkAll(name, sites) { result ->
+                checker.checkAll(name, selectedSites) { result ->
                     collected.add(result)
                     val now = SystemClock.uptimeMillis()
-                    if (now - lastEmit >= 400 || collected.size == sites.size) {
+                    if (now - lastEmit >= 400 || collected.size == selectedSites.size) {
                         lastEmit = now
                         scope.launch { emit() }
                     }
@@ -141,7 +145,7 @@ class UsernameViewModel : ViewModel() {
     }
 
     fun clearResults() {
-        if (!uiState.searching) uiState = UsernameUiState()
+        if (!uiState.searching) uiState = UsernameUiState(total = sites.size)
     }
 
     override fun onCleared() {
@@ -210,11 +214,12 @@ fun UsernameScreen(
     var input by rememberSaveable { mutableStateOf("") }
     var foundOnly by rememberSaveable { mutableStateOf(false) }
     var selectedCategory by rememberSaveable { mutableStateOf<String?>(null) }
-    val categories = listOf<String?>(null) + USERNAME_SITES.map { it.category }.distinct()
+    val sites = vm.sites
+    val categories = listOf<String?>(null) + sites.map { it.category }.distinct()
     val selectedSites = if (selectedCategory == null) {
-        USERNAME_SITES
+        sites
     } else {
-        USERNAME_SITES.filter { it.category == selectedCategory }
+        sites.filter { it.category == selectedCategory }
     }
     val state = vm.uiState
     val context = LocalContext.current
@@ -302,9 +307,9 @@ fun UsernameScreen(
                         enabled = !state.searching,
                         label = {
                             val count = if (category == null) {
-                                USERNAME_SITES.size
+                                sites.size
                             } else {
-                                USERNAME_SITES.count { it.category == category }
+                                sites.count { it.category == category }
                             }
                             Text("${categoryLabel(category)} · $count")
                         },
