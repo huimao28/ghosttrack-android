@@ -1601,7 +1601,7 @@
     "name": "HackenProof (Hackers)",
     "category": "developer",
     "urlTemplate": "https://hackenproof.com/hackers/{}",
-    "usernameRegex": "^[\\w-]{,34}$",
+    "usernameRegex": "^[\\w-]{0,34}$",
     "strategy": {
       "type": "missing_markers",
       "markers": [
