@@ -8,7 +8,10 @@ import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import java.net.UnknownHostException
+import java.net.SocketTimeoutException
 import java.util.concurrent.TimeUnit
+import javax.net.ssl.SSLException
 
 /**
  * 用户名搜索：在一批站点上并发检查用户名是否存在。
@@ -19,6 +22,16 @@ import java.util.concurrent.TimeUnit
  */
 
 enum class CheckStatus { FOUND, NOT_FOUND, UNKNOWN }
+
+enum class CheckIssue {
+    TIMEOUT,
+    DNS,
+    TLS,
+    BLOCKED,
+    RATE_LIMITED,
+    HTTP_ERROR,
+    NETWORK,
+}
 
 sealed interface CheckStrategy {
     /** 200=存在，404=不存在，其它=未知 */
@@ -45,7 +58,8 @@ data class SiteResult(
     val status: CheckStatus,
     /** 实际打开的个人主页 URL */
     val url: String,
-    val note: String = "",
+    val issue: CheckIssue? = null,
+    val httpCode: Int? = null,
 )
 
 /**
@@ -139,20 +153,37 @@ class UsernameChecker(
                 } else {
                     null
                 }
-                SiteResult(site, evaluate(site, response.code, finalUrl, body), url)
+                val status = evaluate(site, response.code, finalUrl, body)
+                val issue = if (status == CheckStatus.UNKNOWN) {
+                    when (response.code) {
+                        401, 403 -> CheckIssue.BLOCKED
+                        429 -> CheckIssue.RATE_LIMITED
+                        else -> CheckIssue.HTTP_ERROR
+                    }
+                } else {
+                    null
+                }
+                SiteResult(site, status, url, issue, response.code)
             }
         } catch (e: Exception) {
-            SiteResult(site, CheckStatus.UNKNOWN, url, e.message?.take(80) ?: "请求失败")
+            val issue = when (e) {
+                is SocketTimeoutException -> CheckIssue.TIMEOUT
+                is UnknownHostException -> CheckIssue.DNS
+                is SSLException -> CheckIssue.TLS
+                else -> CheckIssue.NETWORK
+            }
+            SiteResult(site, CheckStatus.UNKNOWN, url, issue)
         }
     }
 
     /** 并发检查全部站点，每完成一个回调一次。 */
     suspend fun checkAll(
         username: String,
+        sites: List<UsernameSite> = USERNAME_SITES,
         onEach: (SiteResult) -> Unit = {},
     ): List<SiteResult> = coroutineScope {
         val semaphore = Semaphore(parallelism)
-        USERNAME_SITES.map { site ->
+        sites.map { site ->
             async(Dispatchers.IO) {
                 semaphore.withPermit {
                     checkOne(site, username).also(onEach)

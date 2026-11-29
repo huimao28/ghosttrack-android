@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Cancel
@@ -44,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.huimao.ghosttrack.R
+import com.huimao.ghosttrack.data.username.CheckIssue
 import com.huimao.ghosttrack.data.username.CheckStatus
 import com.huimao.ghosttrack.data.username.SiteResult
 import com.huimao.ghosttrack.data.username.USERNAME_SITES
@@ -76,10 +78,19 @@ class UsernameViewModel : ViewModel() {
     private val siteOrder: Map<String, Int> =
         USERNAME_SITES.withIndex().associate { (i, s) -> s.name to i }
 
-    fun search(username: String) {
+    fun search(username: String, category: String?) {
         val name = username.trim()
         if (name.isEmpty() || uiState.searching) return
-        uiState = UsernameUiState(searching = true, searchedName = name)
+        val sites = if (category == null) {
+            USERNAME_SITES
+        } else {
+            USERNAME_SITES.filter { it.category == category }
+        }
+        uiState = UsernameUiState(
+            searching = true,
+            total = sites.size,
+            searchedName = name,
+        )
         searchJob = scope.launch {
             // 结果批量刷新（最多每 400ms 一次），避免连续重组造成卡顿
             val collected = Collections.synchronizedList(mutableListOf<SiteResult>())
@@ -90,10 +101,10 @@ class UsernameViewModel : ViewModel() {
                 uiState = uiState.copy(done = snapshot.size, results = sorted)
             }
             withContext(Dispatchers.IO) {
-                checker.checkAll(name) { result ->
+                checker.checkAll(name, sites) { result ->
                     collected.add(result)
                     val now = SystemClock.uptimeMillis()
-                    if (now - lastEmit >= 400 || collected.size == USERNAME_SITES.size) {
+                    if (now - lastEmit >= 400 || collected.size == sites.size) {
                         lastEmit = now
                         scope.launch { emit() }
                     }
@@ -118,6 +129,36 @@ class UsernameViewModel : ViewModel() {
 }
 
 private data class StatusStyle(val icon: ImageVector, val color: Color, val labelRes: Int)
+
+@Composable
+private fun categoryLabel(category: String?): String = when (category) {
+    null -> stringResource(R.string.username_category_all)
+    "social" -> stringResource(R.string.username_category_social)
+    "developer" -> stringResource(R.string.username_category_developer)
+    "video" -> stringResource(R.string.username_category_video)
+    "messaging" -> stringResource(R.string.username_category_messaging)
+    "blogging" -> stringResource(R.string.username_category_blogging)
+    "design" -> stringResource(R.string.username_category_design)
+    "audio" -> stringResource(R.string.username_category_audio)
+    "knowledge" -> stringResource(R.string.username_category_knowledge)
+    "professional" -> stringResource(R.string.username_category_professional)
+    else -> category
+}
+
+@Composable
+private fun issueText(result: SiteResult): String? = when (result.issue) {
+    CheckIssue.TIMEOUT -> stringResource(R.string.username_issue_timeout)
+    CheckIssue.DNS -> stringResource(R.string.username_issue_dns)
+    CheckIssue.TLS -> stringResource(R.string.username_issue_tls)
+    CheckIssue.BLOCKED -> stringResource(R.string.username_issue_blocked)
+    CheckIssue.RATE_LIMITED -> stringResource(R.string.username_issue_rate_limited)
+    CheckIssue.HTTP_ERROR -> stringResource(
+        R.string.username_issue_http,
+        result.httpCode ?: 0,
+    )
+    CheckIssue.NETWORK -> stringResource(R.string.username_issue_network)
+    null -> null
+}
 
 @Composable
 private fun statusStyle(status: CheckStatus): StatusStyle = when (status) {
@@ -146,6 +187,8 @@ fun UsernameScreen(
 ) {
     var input by rememberSaveable { mutableStateOf("") }
     var foundOnly by rememberSaveable { mutableStateOf(false) }
+    var selectedCategory by rememberSaveable { mutableStateOf<String?>(null) }
+    val categories = listOf<String?>(null) + USERNAME_SITES.map { it.category }.distinct()
     val state = vm.uiState
     val context = LocalContext.current
     val foundCount = state.results.count { it.status == CheckStatus.FOUND }
@@ -182,7 +225,11 @@ fun UsernameScreen(
                 )
                 Button(
                     onClick = {
-                        if (state.searching) vm.cancelSearch() else vm.search(input)
+                        if (state.searching) {
+                            vm.cancelSearch()
+                        } else {
+                            vm.search(input, selectedCategory)
+                        }
                     },
                     enabled = state.searching || input.isNotBlank(),
                 ) {
@@ -195,6 +242,20 @@ fun UsernameScreen(
                             if (state.searching) R.string.username_stop
                             else R.string.username_search,
                         ),
+                    )
+                }
+            }
+
+            LazyRow(
+                contentPadding = PaddingValues(horizontal = 16.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                items(categories, key = { it ?: "all" }) { category ->
+                    FilterChip(
+                        selected = selectedCategory == category,
+                        onClick = { if (!state.searching) selectedCategory = category },
+                        enabled = !state.searching,
+                        label = { Text(categoryLabel(category)) },
                     )
                 }
             }
@@ -256,12 +317,21 @@ fun UsernameScreen(
                     ListItem(
                         headlineContent = { Text(result.site.name) },
                         supportingContent = {
-                            Text(
-                                result.url,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                style = MaterialTheme.typography.bodySmall,
-                            )
+                            Column {
+                                Text(
+                                    result.url,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    style = MaterialTheme.typography.bodySmall,
+                                )
+                                issueText(result)?.let { issue ->
+                                    Text(
+                                        issue,
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = MaterialTheme.colorScheme.tertiary,
+                                    )
+                                }
+                            }
                         },
                         leadingContent = {
                             Icon(style.icon, contentDescription = label, tint = style.color)
