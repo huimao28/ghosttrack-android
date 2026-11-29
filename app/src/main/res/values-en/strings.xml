@@ -143,6 +143,7 @@
     <string name="username_category_audio">Audio</string>
     <string name="username_category_knowledge">Knowledge</string>
     <string name="username_category_professional">Professional</string>
+    <string name="username_category_gaming">Gaming</string>
     <string name="username_issue_timeout">Request timed out</string>
     <string name="username_issue_dns">Could not resolve site address</string>
     <string name="username_issue_tls">Secure connection failed</string>
@@ -150,6 +151,7 @@
     <string name="username_issue_rate_limited">Too many requests</string>
     <string name="username_issue_http">HTTP %1$d</string>
     <string name="username_issue_network">Network request failed</string>
+    <string name="username_issue_invalid_format">Username format is not valid for this site</string>
     <string name="username_found">%1$d found</string>
     <string name="username_empty">Checks a username across %1$d sites concurrently.\n\"Unknown\" means the site blocked automated checks; tap the link to verify manually.</string>
     <string name="username_available_sites">Available sites (%1$d)</string>
@@ -158,6 +160,7 @@
     <string name="status_found">Found</string>
     <string name="status_not_found">Not found</string>
     <string name="status_unknown">Unknown</string>
+    <string name="status_skipped">Skipped</string>
 
     <!-- About -->
     <string name="about_title">About</string>

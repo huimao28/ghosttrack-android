@@ -21,7 +21,7 @@ import javax.net.ssl.SSLException
  * FOUND（存在）、NOT_FOUND（不存在）、UNKNOWN（无法判断，如被反爬拦截）。
  */
 
-enum class CheckStatus { FOUND, NOT_FOUND, UNKNOWN }
+enum class CheckStatus { FOUND, NOT_FOUND, UNKNOWN, SKIPPED }
 
 enum class CheckIssue {
     TIMEOUT,
@@ -31,6 +31,7 @@ enum class CheckIssue {
     RATE_LIMITED,
     HTTP_ERROR,
     NETWORK,
+    INVALID_USERNAME,
 }
 
 sealed interface CheckStrategy {
@@ -53,6 +54,8 @@ data class UsernameSite(
     val category: String = "uncategorized",
     /** Optional endpoint used only for detection; results still open [urlTemplate]. */
     val probeUrlTemplate: String? = null,
+    /** Optional full-match regular expression for usernames accepted by this site. */
+    val usernameRegex: String? = null,
 )
 
 data class SiteResult(
@@ -144,9 +147,20 @@ class UsernameChecker(
 
     /** 阻塞式检查单个站点。 */
     fun checkOne(site: UsernameSite, username: String): SiteResult {
-        val url = site.urlTemplate.replace("{}", username.trim())
+        val normalizedUsername = username.trim()
+        val url = site.urlTemplate.replace("{}", normalizedUsername)
+        site.usernameRegex?.let { pattern ->
+            if (!Regex(pattern).matches(normalizedUsername)) {
+                return SiteResult(
+                    site,
+                    CheckStatus.SKIPPED,
+                    url,
+                    CheckIssue.INVALID_USERNAME,
+                )
+            }
+        }
         val probeUrl = (site.probeUrlTemplate ?: site.urlTemplate)
-            .replace("{}", username.trim())
+            .replace("{}", normalizedUsername)
         return try {
             val request = Request.Builder().url(probeUrl).get().build()
             client.newCall(request).execute().use { response ->

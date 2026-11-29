@@ -168,6 +168,7 @@ private fun categoryLabel(category: String?): String = when (category) {
     "audio" -> stringResource(R.string.username_category_audio)
     "knowledge" -> stringResource(R.string.username_category_knowledge)
     "professional" -> stringResource(R.string.username_category_professional)
+    "gaming" -> stringResource(R.string.username_category_gaming)
     else -> category
 }
 
@@ -183,6 +184,7 @@ private fun issueText(result: SiteResult): String? = when (result.issue) {
         result.httpCode ?: 0,
     )
     CheckIssue.NETWORK -> stringResource(R.string.username_issue_network)
+    CheckIssue.INVALID_USERNAME -> stringResource(R.string.username_issue_invalid_format)
     null -> null
 }
 
@@ -202,6 +204,11 @@ private fun statusStyle(status: CheckStatus): StatusStyle = when (status) {
         Icons.Filled.Help,
         MaterialTheme.colorScheme.tertiary,
         R.string.status_unknown,
+    )
+    CheckStatus.SKIPPED -> StatusStyle(
+        Icons.Filled.Help,
+        MaterialTheme.colorScheme.onSurfaceVariant,
+        R.string.status_skipped,
     )
 }
 

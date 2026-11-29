@@ -143,6 +143,7 @@
     <string name="username_category_audio">音频</string>
     <string name="username_category_knowledge">知识</string>
     <string name="username_category_professional">职场</string>
+    <string name="username_category_gaming">游戏</string>
     <string name="username_issue_timeout">请求超时</string>
     <string name="username_issue_dns">无法解析站点地址</string>
     <string name="username_issue_tls">安全连接失败</string>
@@ -150,6 +151,7 @@
     <string name="username_issue_rate_limited">请求过于频繁</string>
     <string name="username_issue_http">HTTP %1$d</string>
     <string name="username_issue_network">网络请求失败</string>
+    <string name="username_issue_invalid_format">用户名格式不适用于该站点</string>
     <string name="username_found">找到 %1$d 个</string>
     <string name="username_empty">在 %1$d 个站点并发检查用户名是否存在。\n「未知」表示该站点拦截了自动请求（如反爬），可点进链接手动确认。</string>
     <string name="username_available_sites">可检测站点（%1$d）</string>
@@ -158,6 +160,7 @@
     <string name="status_found">存在</string>
     <string name="status_not_found">不存在</string>
     <string name="status_unknown">未知</string>
+    <string name="status_skipped">已跳过</string>
 
     <!-- 关于 -->
     <string name="about_title">关于</string>

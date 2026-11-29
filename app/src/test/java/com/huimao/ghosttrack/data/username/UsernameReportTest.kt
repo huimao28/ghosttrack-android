@@ -21,6 +21,12 @@ class UsernameReportTest {
             CheckIssue.BLOCKED,
             403,
         ),
+        SiteResult(
+            site.copy(name = "Skipped"),
+            CheckStatus.SKIPPED,
+            "https://example.com/invalid",
+            CheckIssue.INVALID_USERNAME,
+        ),
     )
 
     @Test
@@ -47,7 +53,7 @@ class UsernameReportTest {
     @Test
     fun `text report only lists found profiles`() {
         val output = textReport("test", null, results)
-        assertTrue(output.contains("Found: 1/2"))
+        assertTrue(output.contains("Found: 1/3"))
         assertTrue(output.contains("Example, Inc."))
         assertFalse(output.contains("Blocked:"))
     }

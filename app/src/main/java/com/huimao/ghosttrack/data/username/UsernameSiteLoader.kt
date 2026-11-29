@@ -15,6 +15,7 @@ private data class SiteConfig(
     val category: String,
     val urlTemplate: String,
     val probeUrlTemplate: String? = null,
+    val usernameRegex: String? = null,
     val strategy: StrategyConfig,
 )
 
@@ -81,6 +82,14 @@ private fun SiteConfig.toSite(index: Int): UsernameSite {
     }
     validateTemplate(urlTemplate, location, "URL")
     probeUrlTemplate?.let { validateTemplate(it, location, "probe URL") }
+    usernameRegex?.let { pattern ->
+        require(pattern.isNotBlank()) { "$location has an empty username regex" }
+        try {
+            Regex(pattern)
+        } catch (e: IllegalArgumentException) {
+            throw IllegalArgumentException("$location has an invalid username regex", e)
+        }
+    }
 
     val checkStrategy = when (strategy.type) {
         "status_code" -> {
@@ -97,6 +106,7 @@ private fun SiteConfig.toSite(index: Int): UsernameSite {
         checkStrategy,
         normalizedCategory,
         probeUrlTemplate,
+        usernameRegex,
     )
 }
 

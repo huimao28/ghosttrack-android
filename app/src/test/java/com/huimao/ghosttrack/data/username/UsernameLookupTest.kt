@@ -126,6 +126,15 @@ class UsernameLookupTest {
     }
 
     @Test
+    fun `site username regex can skip incompatible names without network`() {
+        val site = statusSite.copy(usernameRegex = "^[a-z]+$")
+        val result = UsernameChecker().checkOne(site, "not.valid")
+
+        assertEquals(CheckStatus.SKIPPED, result.status)
+        assertEquals(CheckIssue.INVALID_USERNAME, result.issue)
+    }
+
+    @Test
     fun `all sites have unique names and valid templates`() {
         val names = USERNAME_SITES.map { it.name }
         assertEquals(names.size, names.toSet().size)
@@ -141,9 +150,10 @@ class UsernameLookupTest {
         val asset = File("src/main/assets/username_sites.json").readText()
         val parsed = UsernameSiteLoader.parse(asset)
 
-        assertEquals(35, parsed.size)
+        assertEquals(41, parsed.size)
         assertTrue(parsed.any { it.name == "GitLab" && it.probeUrlTemplate != null })
         assertTrue(parsed.any { it.name == "Reddit" && it.category == "social" })
+        assertTrue(parsed.any { it.name == "Itch.io" && it.usernameRegex != null })
         assertEquals(parsed.size, parsed.map { it.name }.toSet().size)
     }
 

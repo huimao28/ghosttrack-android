@@ -313,5 +313,67 @@
     "strategy": {
       "type": "status_code"
     }
+  },
+  {
+    "name": "Linktree",
+    "category": "social",
+    "urlTemplate": "https://linktr.ee/{}",
+    "usernameRegex": "^[\\w\\.]{2,30}$",
+    "strategy": {
+      "type": "missing_markers",
+      "markers": [
+        "\"statusCode\":404"
+      ]
+    }
+  },
+  {
+    "name": "Wattpad",
+    "category": "blogging",
+    "urlTemplate": "https://www.wattpad.com/user/{}",
+    "probeUrlTemplate": "https://www.wattpad.com/api/v3/users/{}/",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Pastebin",
+    "category": "developer",
+    "urlTemplate": "https://pastebin.com/u/{}",
+    "strategy": {
+      "type": "missing_markers",
+      "markers": [
+        "Not Found (#404)"
+      ]
+    }
+  },
+  {
+    "name": "Itch.io",
+    "category": "gaming",
+    "urlTemplate": "https://{}.itch.io/",
+    "usernameRegex": "^[\\w@-]+?$",
+    "strategy": {
+      "type": "status_code"
+    }
+  },
+  {
+    "name": "Gumroad",
+    "category": "professional",
+    "urlTemplate": "https://www.gumroad.com/{}",
+    "usernameRegex": "^[^.]*?$",
+    "strategy": {
+      "type": "missing_markers",
+      "markers": [
+        "Page not found (404) - Gumroad"
+      ]
+    }
+  },
+  {
+    "name": "Substack",
+    "category": "blogging",
+    "urlTemplate": "https://{}.substack.com/",
+    "usernameRegex": "^[a-zA-Z0-9][a-zA-Z0-9_-]{1,60}$",
+    "strategy": {
+      "type": "status_code"
+    }
   }
 ]
