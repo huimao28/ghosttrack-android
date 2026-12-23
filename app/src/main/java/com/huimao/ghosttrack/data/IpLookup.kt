@@ -6,11 +6,15 @@ import kotlinx.serialization.json.Json
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.io.IOException
+import java.net.InetAddress
+import java.net.URI
+import java.net.URLEncoder
+import java.nio.charset.StandardCharsets
 import java.util.concurrent.TimeUnit
 
 /**
  * IP 信息查询：数据源为免费的 ipwho.is（HTTPS，无需 key）。
- * 本机 IP 通过 api.ipify.org 获取。
+ * 本机 IP 通过 api.ipify.org 获取；支持直接输入 IPv4/IPv6、域名或 URL。
  */
 @Serializable
 data class IpWhoIsResponse(
@@ -108,6 +112,11 @@ data class IpQuality(
         (if (mobile) 10 else 0)).coerceAtLeast(0)
 }
 
+data class ResolvedIpTarget(
+    val ip: String,
+    val resolvedFromHost: String? = null,
+)
+
 class IpLookup(private val client: OkHttpClient = defaultClient()) {
 
     private val json = Json {
@@ -116,16 +125,33 @@ class IpLookup(private val client: OkHttpClient = defaultClient()) {
         isLenient = true
     }
 
+    /**
+     * 规范化输入：支持纯 IPv4/IPv6、域名或带协议/路径的 URL。
+     * 若输入为域名，则通过系统 DNS 解析为 IP。
+     */
+    fun resolveTarget(rawInput: String): Result<ResolvedIpTarget> = runCatching {
+        val candidate = extractHostOrIp(rawInput)
+        if (candidate.isEmpty()) throw IllegalArgumentException("Empty target")
+        if (isIpLiteral(candidate)) {
+            ResolvedIpTarget(ip = candidate)
+        } else {
+            val resolved = InetAddress.getByName(candidate).hostAddress
+                ?: throw IOException("DNS resolution returned empty address")
+            ResolvedIpTarget(ip = resolved, resolvedFromHost = candidate)
+        }
+    }
+
     /** 查询指定 IP，失败时 Result 携带异常信息。 */
     fun lookup(ip: String): Result<IpWhoIsResponse> = runCatching {
+        val encoded = encodePathSegment(ip.trim())
         val request = Request.Builder()
-            .url("https://ipwho.is/${ip.trim()}")
+            .url("https://ipwho.is/$encoded")
             .get()
             .build()
         client.newCall(request).execute().use { response ->
             if (!response.isSuccessful) throw IOException("HTTP ${response.code}")
             val info = parseResponse(response.body?.string().orEmpty())
-            if (!info.success) throw IOException(info.message ?: "查询失败")
+            if (!info.success) throw IOException(info.message ?: "Lookup failed")
             info
         }
     }
@@ -139,7 +165,7 @@ class IpLookup(private val client: OkHttpClient = defaultClient()) {
         client.newCall(request).execute().use { response ->
             if (!response.isSuccessful) throw IOException("HTTP ${response.code}")
             val ip = json.decodeFromString<MyIpResponse>(response.body?.string().orEmpty()).ip
-            if (ip.isBlank()) throw IOException("返回为空")
+            if (ip.isBlank()) throw IOException("Empty response")
             ip
         }
     }
@@ -150,11 +176,12 @@ class IpLookup(private val client: OkHttpClient = defaultClient()) {
 
     /**
      * IP 质量检测：机房 / 代理 / 移动网络标记。
-     * 注意 ip-api.com 免费档仅支持 HTTP（仓库 manifest 已开明文流量）。
+     * 注意 ip-api.com 免费档仅支持 HTTP（已通过 network_security_config 仅对该域名放行明文）。
      */
     fun quality(ip: String): Result<IpQuality> = runCatching {
+        val encoded = encodePathSegment(ip.trim())
         val request = Request.Builder()
-            .url("http://ip-api.com/json/${ip.trim()}?fields=status,message,query,proxy,hosting,mobile")
+            .url("http://ip-api.com/json/$encoded?fields=status,message,query,proxy,hosting,mobile")
             .get()
             .build()
         client.newCall(request).execute().use { response ->
@@ -166,14 +193,75 @@ class IpLookup(private val client: OkHttpClient = defaultClient()) {
     /** 纯解析逻辑，供单元测试使用。 */
     fun parseQuality(body: String): IpQuality {
         val q = json.decodeFromString(IpApiQualityResponse.serializer(), body)
-        if (q.status != "success") throw IOException(q.message ?: "质量检测失败")
+        if (q.status != "success") throw IOException(q.message ?: "Quality check failed")
         return IpQuality(proxy = q.proxy, hosting = q.hosting, mobile = q.mobile)
     }
 
     companion object {
+        private val IPV4_REGEX = Regex(
+            "^((25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)\\.){3}(25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)$",
+        )
+        private val IPV6_CHARS_REGEX = Regex("^[0-9a-fA-F:]+$")
+
         fun defaultClient(): OkHttpClient = OkHttpClient.Builder()
             .connectTimeout(15, TimeUnit.SECONDS)
             .callTimeout(25, TimeUnit.SECONDS)
             .build()
+
+        fun isIpLiteral(value: String): Boolean {
+            val trimmed = value.trim().removeSurrounding("[", "]")
+            if (IPV4_REGEX.matches(trimmed)) return true
+            return trimmed.contains(':') && trimmed.count { it == ':' } >= 2 && IPV6_CHARS_REGEX.matches(trimmed)
+        }
+
+        fun extractHostOrIp(raw: String): String {
+            val trimmed = raw.trim()
+            if (trimmed.isEmpty()) return ""
+            if (isIpLiteral(trimmed)) return trimmed.removeSurrounding("[", "]")
+            val parsedHost = runCatching {
+                val withScheme = if ("://" in trimmed) trimmed else "https://$trimmed"
+                URI(withScheme).host
+            }.getOrNull()
+            return (parsedHost ?: trimmed).removeSurrounding("[", "]").trimEnd('.')
+        }
+
+        private fun encodePathSegment(value: String): String =
+            URLEncoder.encode(value, StandardCharsets.UTF_8.name())
+                .replace("+", "%20")
+                .replace("%3A", ":")
+                .replace("%2E", ".")
     }
 }
+
+fun ipTextReport(
+    info: IpWhoIsResponse,
+    quality: IpQuality? = null,
+    resolvedFromHost: String? = null,
+): String = buildString {
+    appendLine("GhostTrack IP report")
+    resolvedFromHost?.let { appendLine("Host: $it") }
+    appendLine("IP: ${info.ip}")
+    if (info.type.isNotBlank()) appendLine("Type: ${info.type}")
+    val location = listOf(info.city, info.region, info.country)
+        .filter { it.isNotBlank() }
+        .joinToString(", ")
+    if (location.isNotBlank()) appendLine("Location: $location")
+    info.connection?.let { conn ->
+        conn.asn?.let { appendLine("ASN: AS$it") }
+        conn.org?.takeIf { it.isNotBlank() }?.let { appendLine("Org: $it") }
+        conn.isp?.takeIf { it.isNotBlank() }?.let { appendLine("ISP: $it") }
+    }
+    info.timezone?.id?.takeIf { it.isNotBlank() }?.let { tz ->
+        val utc = info.timezone.utc.takeIf { it.isNotBlank() }?.let { " ($it)" }.orEmpty()
+        appendLine("Timezone: $tz$utc")
+    }
+    if (info.latitude != null && info.longitude != null) {
+        appendLine("Coordinates: ${info.latitude}, ${info.longitude}")
+    }
+    quality?.let { q ->
+        appendLine("Network: ${q.networkType().name.lowercase()}")
+        appendLine("Proxy/VPN: ${q.proxy}")
+        appendLine("Native (est.): ${q.isNative()}")
+        appendLine("Purity (est.): ${q.purityScore()}/100")
+    }
+}.trimEnd()

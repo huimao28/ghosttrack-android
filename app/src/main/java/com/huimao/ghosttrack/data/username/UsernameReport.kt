@@ -22,6 +22,8 @@ fun textReport(username: String, category: String?, results: List<SiteResult>): 
     }.trimEnd()
 }
 
+private val prettyJson = Json { prettyPrint = true }
+
 fun jsonReport(username: String, category: String?, results: List<SiteResult>): String {
     val root = buildJsonObject {
         put("generator", "GhostTrack")
@@ -41,7 +43,7 @@ fun jsonReport(username: String, category: String?, results: List<SiteResult>): 
             }
         })
     }
-    return Json { prettyPrint = true }.encodeToString(root)
+    return prettyJson.encodeToString(root)
 }
 
 fun csvReport(results: List<SiteResult>): String = buildString {

@@ -3,47 +3,57 @@ package com.huimao.ghosttrack.ui.username
 import android.app.Application
 import android.content.ClipData
 import android.content.Intent
-import android.os.SystemClock
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Help
 import androidx.compose.material.icons.filled.Cancel
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Download
-import androidx.compose.material.icons.filled.Share
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Help
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.Language
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Stop
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ListItem
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -57,36 +67,42 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.huimao.ghosttrack.R
 import com.huimao.ghosttrack.data.username.CheckIssue
 import com.huimao.ghosttrack.data.username.CheckStatus
-import com.huimao.ghosttrack.data.username.SiteResult
-import com.huimao.ghosttrack.data.username.csvReport
-import com.huimao.ghosttrack.data.username.foundLinks
-import com.huimao.ghosttrack.data.username.jsonReport
-import com.huimao.ghosttrack.data.username.textReport
+import com.huimao.ghosttrack.data.username.POPULAR_SITE_NAMES
 import com.huimao.ghosttrack.data.username.PosterArtifact
+import com.huimao.ghosttrack.data.username.SiteResult
 import com.huimao.ghosttrack.data.username.UsernameChecker
 import com.huimao.ghosttrack.data.username.UsernamePoster
 import com.huimao.ghosttrack.data.username.UsernameSite
 import com.huimao.ghosttrack.data.username.UsernameSiteLoader
+import com.huimao.ghosttrack.data.username.csvReport
+import com.huimao.ghosttrack.data.username.foundLinks
+import com.huimao.ghosttrack.data.username.jsonReport
+import com.huimao.ghosttrack.data.username.textReport
 import com.huimao.ghosttrack.ui.components.openUrl
-import kotlinx.coroutines.CoroutineScope
+import com.huimao.ghosttrack.ui.components.shareText
+import com.huimao.ghosttrack.ui.theme.LocalDarkTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.util.Collections
+
+private const val CATEGORY_POPULAR = "_popular"
+
+private enum class ResultFilter { ALL, FOUND, UNKNOWN, NOT_FOUND, SKIPPED }
 
 data class UsernameUiState(
     val searching: Boolean = false,
@@ -98,53 +114,122 @@ data class UsernameUiState(
 )
 
 class UsernameViewModel(application: Application) : AndroidViewModel(application) {
-    val sites: List<UsernameSite> = UsernameSiteLoader.load(application.assets)
-
-    var uiState by mutableStateOf(UsernameUiState(total = sites.size))
+    var sites by mutableStateOf<List<UsernameSite>>(emptyList())
         private set
 
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    var uiState by mutableStateOf(UsernameUiState())
+        private set
+
     private val checker = UsernameChecker()
     private var searchJob: Job? = null
-    private val siteOrder: Map<String, Int> =
-        sites.withIndex().associate { (i, site) -> site.name to i }
+    private var siteOrder: Map<String, Int> = emptyMap()
+
+    init {
+        viewModelScope.launch {
+            val loaded = withContext(Dispatchers.IO) {
+                UsernameSiteLoader.loadCached(application.assets)
+            }
+            sites = loaded
+            siteOrder = loaded.withIndex().associate { (i, site) -> site.name to i }
+            if (!uiState.searching && uiState.results.isEmpty()) {
+                uiState = uiState.copy(total = loaded.size)
+            }
+        }
+    }
+
+    fun sitesForCategory(category: String?): List<UsernameSite> = when (category) {
+        null -> sites
+        CATEGORY_POPULAR -> sites.filter { it.name in POPULAR_SITE_NAMES }
+        else -> sites.filter { it.category == category }
+    }
 
     fun search(username: String, category: String?) {
         val name = username.trim()
         if (name.isEmpty() || uiState.searching) return
-        val selectedSites = if (category == null) {
-            sites
-        } else {
-            sites.filter { it.category == category }
-        }
+        val selectedSites = sitesForCategory(category)
+        if (selectedSites.isEmpty()) return
+
+        searchJob?.cancel()
         uiState = UsernameUiState(
             searching = true,
             total = selectedSites.size,
             searchedName = name,
             searchedCategory = category,
         )
-        searchJob = scope.launch {
-            // 结果批量刷新（最多每 400ms 一次），避免连续重组造成卡顿
-            val collected = Collections.synchronizedList(mutableListOf<SiteResult>())
-            var lastEmit = 0L
-            suspend fun emit() {
-                val snapshot = synchronized(collected) { collected.toList() }
-                val sorted = snapshot.sortedBy { siteOrder[it.site.name] ?: Int.MAX_VALUE }
-                uiState = uiState.copy(done = snapshot.size, results = sorted)
+        runCheck(name = name, targetSites = selectedSites, existingResults = emptyMap())
+    }
+
+    fun retryUnknown() {
+        val current = uiState
+        if (current.searching || current.searchedName.isEmpty()) return
+        val unknownSites = current.results
+            .filter { it.status == CheckStatus.UNKNOWN }
+            .map { it.site }
+        if (unknownSites.isEmpty()) return
+
+        val preserved = current.results
+            .filter { it.status != CheckStatus.UNKNOWN }
+            .associateBy { it.site.name }
+        searchJob?.cancel()
+        uiState = current.copy(
+            searching = true,
+            done = preserved.size,
+            total = preserved.size + unknownSites.size,
+        )
+        runCheck(
+            name = current.searchedName,
+            targetSites = unknownSites,
+            existingResults = preserved,
+        )
+    }
+
+    private fun runCheck(
+        name: String,
+        targetSites: List<UsernameSite>,
+        existingResults: Map<String, SiteResult>,
+    ) {
+        searchJob = viewModelScope.launch {
+            val collected = LinkedHashMap<String, SiteResult>(existingResults)
+            var dirty = false
+            val lock = Any()
+
+            suspend fun emitSnapshot(stillSearching: Boolean) {
+                val snapshot = synchronized(lock) {
+                    dirty = false
+                    collected.values.toList()
+                }
+                val sorted = withContext(Dispatchers.Default) {
+                    snapshot.sortedBy { siteOrder[it.site.name] ?: Int.MAX_VALUE }
+                }
+                uiState = uiState.copy(
+                    searching = stillSearching,
+                    done = sorted.size,
+                    results = sorted,
+                )
             }
-            withContext(Dispatchers.IO) {
-                checker.checkAll(name, selectedSites) { result ->
-                    collected.add(result)
-                    val now = SystemClock.uptimeMillis()
-                    if (now - lastEmit >= 400 || collected.size == selectedSites.size) {
-                        lastEmit = now
-                        scope.launch { emit() }
+
+            // 在当前 searchJob 作用域内定时批量刷新 UI，取消时自动停止，杜绝竞态与过期覆写
+            val ticker = launch {
+                while (isActive) {
+                    delay(350)
+                    val shouldEmit = synchronized(lock) { dirty }
+                    if (shouldEmit) {
+                        emitSnapshot(stillSearching = true)
                     }
                 }
             }
-            val snapshot = synchronized(collected) { collected.toList() }
-            val sorted = snapshot.sortedBy { siteOrder[it.site.name] ?: Int.MAX_VALUE }
-            uiState = uiState.copy(searching = false, done = snapshot.size, results = sorted)
+
+            try {
+                checker.checkAll(name, targetSites) { result ->
+                    synchronized(lock) {
+                        collected[result.site.name] = result
+                        dirty = true
+                    }
+                }
+            } finally {
+                ticker.cancel()
+            }
+            emitSnapshot(stillSearching = false)
         }
     }
 
@@ -157,11 +242,6 @@ class UsernameViewModel(application: Application) : AndroidViewModel(application
     fun clearResults() {
         if (!uiState.searching) uiState = UsernameUiState(total = sites.size)
     }
-
-    override fun onCleared() {
-        scope.cancel()
-        super.onCleared()
-    }
 }
 
 private data class StatusStyle(val icon: ImageVector, val color: Color, val labelRes: Int)
@@ -169,6 +249,7 @@ private data class StatusStyle(val icon: ImageVector, val color: Color, val labe
 @Composable
 private fun categoryLabel(category: String?): String = when (category) {
     null -> stringResource(R.string.username_category_all)
+    CATEGORY_POPULAR -> stringResource(R.string.username_category_popular)
     "social" -> stringResource(R.string.username_category_social)
     "developer" -> stringResource(R.string.username_category_developer)
     "video" -> stringResource(R.string.username_category_video)
@@ -200,7 +281,7 @@ private fun issueText(result: SiteResult): String? = when (result.issue) {
 
 @Composable
 private fun statusStyle(status: CheckStatus): StatusStyle {
-    val darkTheme = isSystemInDarkTheme()
+    val darkTheme = LocalDarkTheme.current
     val foundColor = if (darkTheme) Color(0xFF81C995) else Color(0xFF188038)
     val notFoundColor = if (darkTheme) Color(0xFFF28B82) else Color(0xFFD93025)
     val unknownColor = if (darkTheme) Color(0xFFFDD663) else Color(0xFFF29900)
@@ -216,12 +297,12 @@ private fun statusStyle(status: CheckStatus): StatusStyle {
             R.string.status_not_found,
         )
         CheckStatus.UNKNOWN -> StatusStyle(
-            Icons.Filled.Help,
+            Icons.AutoMirrored.Filled.Help,
             unknownColor,
             R.string.status_unknown,
         )
         CheckStatus.SKIPPED -> StatusStyle(
-            Icons.Filled.Help,
+            Icons.AutoMirrored.Filled.Help,
             MaterialTheme.colorScheme.onSurfaceVariant,
             R.string.status_skipped,
         )
@@ -232,49 +313,134 @@ private fun statusStyle(status: CheckStatus): StatusStyle {
 @Composable
 fun UsernameScreen(
     modifier: Modifier = Modifier,
+    pendingQuery: String? = null,
+    onConsumePendingQuery: () -> Unit = {},
     vm: UsernameViewModel = viewModel(),
 ) {
     var input by rememberSaveable { mutableStateOf("") }
-    var foundOnly by rememberSaveable { mutableStateOf(false) }
-    var selectedCategory by rememberSaveable { mutableStateOf<String?>(null) }
+    var activeFilter by rememberSaveable { mutableStateOf(ResultFilter.ALL) }
+    var resultFilterQuery by rememberSaveable { mutableStateOf("") }
+    var selectedCategory by rememberSaveable { mutableStateOf<String?>(CATEGORY_POPULAR) }
     val sites = vm.sites
-    val categories = listOf<String?>(null) + sites.map { it.category }.distinct()
-    val selectedSites = if (selectedCategory == null) {
-        sites
-    } else {
-        sites.filter { it.category == selectedCategory }
+    val popularCount = remember(sites) { sites.count { it.name in POPULAR_SITE_NAMES } }
+    val categories = remember(sites, popularCount) {
+        buildList {
+            add(null)
+            if (popularCount > 0) add(CATEGORY_POPULAR)
+            addAll(sites.map { it.category }.distinct())
+        }
+    }
+    val selectedSites = remember(sites, selectedCategory) {
+        vm.sitesForCategory(selectedCategory)
     }
     val state = vm.uiState
     val context = LocalContext.current
     val clipboard = LocalClipboardManager.current
+    val keyboard = LocalSoftwareKeyboardController.current
     val uiScope = rememberCoroutineScope()
+    val snackbarHostState = remember { SnackbarHostState() }
+    val copiedMessage = stringResource(R.string.copied)
+    val exportSuccessMessage = stringResource(R.string.export_success)
+
     var pendingExport by remember { mutableStateOf("") }
     var poster by remember { mutableStateOf<PosterArtifact?>(null) }
+
+    LaunchedEffect(pendingQuery, sites.isNotEmpty()) {
+        val query = pendingQuery ?: return@LaunchedEffect
+        if (sites.isEmpty()) return@LaunchedEffect
+        input = query
+        activeFilter = ResultFilter.ALL
+        resultFilterQuery = ""
+        vm.search(query, selectedCategory)
+        onConsumePendingQuery()
+    }
+
     val posterLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.CreateDocument("image/png"),
     ) { uri ->
         val source = poster?.file ?: return@rememberLauncherForActivityResult
-        uri?.let { target ->
-            context.contentResolver.openOutputStream(target)?.use { output ->
-                source.inputStream().use { input -> input.copyTo(output) }
+        if (uri == null) return@rememberLauncherForActivityResult
+        uiScope.launch {
+            val saved = withContext(Dispatchers.IO) {
+                runCatching {
+                    context.contentResolver.openOutputStream(uri)?.use { output ->
+                        source.inputStream().use { inputStream -> inputStream.copyTo(output) }
+                    } ?: error("Cannot open output stream")
+                }
             }
+            val msg = if (saved.isSuccess) {
+                exportSuccessMessage
+            } else {
+                context.getString(R.string.export_failed, saved.exceptionOrNull()?.message ?: "?")
+            }
+            snackbarHostState.showSnackbar(msg)
         }
     }
     val csvLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.CreateDocument("text/csv"),
     ) { uri ->
-        uri?.let { context.contentResolver.openOutputStream(it)?.bufferedWriter()?.use { writer -> writer.write(pendingExport) } }
+        if (uri == null) return@rememberLauncherForActivityResult
+        val content = pendingExport
+        uiScope.launch {
+            val saved = withContext(Dispatchers.IO) {
+                runCatching {
+                    context.contentResolver.openOutputStream(uri)?.bufferedWriter()?.use { writer ->
+                        writer.write(content)
+                    } ?: error("Cannot open output stream")
+                }
+            }
+            val msg = if (saved.isSuccess) {
+                exportSuccessMessage
+            } else {
+                context.getString(R.string.export_failed, saved.exceptionOrNull()?.message ?: "?")
+            }
+            snackbarHostState.showSnackbar(msg)
+        }
     }
     val jsonLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.CreateDocument("application/json"),
     ) { uri ->
-        uri?.let { context.contentResolver.openOutputStream(it)?.bufferedWriter()?.use { writer -> writer.write(pendingExport) } }
+        if (uri == null) return@rememberLauncherForActivityResult
+        val content = pendingExport
+        uiScope.launch {
+            val saved = withContext(Dispatchers.IO) {
+                runCatching {
+                    context.contentResolver.openOutputStream(uri)?.bufferedWriter()?.use { writer ->
+                        writer.write(content)
+                    } ?: error("Cannot open output stream")
+                }
+            }
+            val msg = if (saved.isSuccess) {
+                exportSuccessMessage
+            } else {
+                context.getString(R.string.export_failed, saved.exceptionOrNull()?.message ?: "?")
+            }
+            snackbarHostState.showSnackbar(msg)
+        }
     }
-    val foundCount = state.results.count { it.status == CheckStatus.FOUND }
-    val visibleResults = if (foundOnly) {
-        state.results.filter { it.status == CheckStatus.FOUND }
-    } else {
-        state.results
+
+    val foundCount = remember(state.results) { state.results.count { it.status == CheckStatus.FOUND } }
+    val unknownCount = remember(state.results) { state.results.count { it.status == CheckStatus.UNKNOWN } }
+    val notFoundCount = remember(state.results) { state.results.count { it.status == CheckStatus.NOT_FOUND } }
+    val skippedCount = remember(state.results) { state.results.count { it.status == CheckStatus.SKIPPED } }
+
+    val visibleResults = remember(state.results, activeFilter, resultFilterQuery) {
+        val statusFiltered = when (activeFilter) {
+            ResultFilter.ALL -> state.results
+            ResultFilter.FOUND -> state.results.filter { it.status == CheckStatus.FOUND }
+            ResultFilter.UNKNOWN -> state.results.filter { it.status == CheckStatus.UNKNOWN }
+            ResultFilter.NOT_FOUND -> state.results.filter { it.status == CheckStatus.NOT_FOUND }
+            ResultFilter.SKIPPED -> state.results.filter { it.status == CheckStatus.SKIPPED }
+        }
+        val keyword = resultFilterQuery.trim()
+        if (keyword.isEmpty()) {
+            statusFiltered
+        } else {
+            statusFiltered.filter {
+                it.site.name.contains(keyword, ignoreCase = true) ||
+                    it.url.contains(keyword, ignoreCase = true)
+            }
+        }
     }
 
     poster?.let { artifact ->
@@ -294,28 +460,36 @@ fun UsernameScreen(
                 )
             },
             confirmButton = {
-                TextButton(onClick = {
-                    val intent = Intent(Intent.ACTION_SEND).apply {
-                        type = "image/png"
-                        putExtra(Intent.EXTRA_STREAM, artifact.uri)
-                        clipData = ClipData.newUri(context.contentResolver, "GhostTrack poster", artifact.uri)
-                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                    }
-                    context.startActivity(
-                        Intent.createChooser(intent, context.getString(R.string.username_poster_share)),
-                    )
-                }) { Text(stringResource(R.string.username_poster_share)) }
+                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    TextButton(onClick = {
+                        val safe = UsernamePoster.safeFileName(state.searchedName)
+                        posterLauncher.launch("ghosttrack_${safe}.png")
+                    }) { Text(stringResource(R.string.username_poster_save)) }
+                    TextButton(onClick = {
+                        val intent = Intent(Intent.ACTION_SEND).apply {
+                            type = "image/png"
+                            putExtra(Intent.EXTRA_STREAM, artifact.uri)
+                            clipData = ClipData.newUri(context.contentResolver, "GhostTrack poster", artifact.uri)
+                            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                        }
+                        context.startActivity(
+                            Intent.createChooser(intent, context.getString(R.string.username_poster_share)),
+                        )
+                    }) { Text(stringResource(R.string.username_poster_share)) }
+                }
             },
             dismissButton = {
                 TextButton(onClick = {
-                    posterLauncher.launch("ghosttrack_${state.searchedName}.png")
-                }) { Text(stringResource(R.string.username_poster_save)) }
+                    artifact.bitmap.recycle()
+                    poster = null
+                }) { Text(stringResource(R.string.close)) }
             },
         )
     }
 
     Scaffold(
         topBar = { TopAppBar(title = { Text(stringResource(R.string.username_title)) }) },
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         modifier = modifier,
     ) { padding ->
         Column(
@@ -337,17 +511,38 @@ fun UsernameScreen(
                     placeholder = { Text(stringResource(R.string.username_placeholder)) },
                     singleLine = true,
                     shape = MaterialTheme.shapes.large,
+                    trailingIcon = if (input.isNotEmpty() && !state.searching) {
+                        {
+                            IconButton(onClick = { input = "" }) {
+                                Icon(Icons.Filled.Clear, contentDescription = stringResource(R.string.clear))
+                            }
+                        }
+                    } else null,
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                    keyboardActions = KeyboardActions(
+                        onSearch = {
+                            keyboard?.hide()
+                            if (!state.searching && input.isNotBlank()) {
+                                activeFilter = ResultFilter.ALL
+                                resultFilterQuery = ""
+                                vm.search(input, selectedCategory)
+                            }
+                        },
+                    ),
                     modifier = Modifier.weight(1f),
                 )
                 Button(
                     onClick = {
+                        keyboard?.hide()
                         if (state.searching) {
                             vm.cancelSearch()
                         } else {
+                            activeFilter = ResultFilter.ALL
+                            resultFilterQuery = ""
                             vm.search(input, selectedCategory)
                         }
                     },
-                    enabled = state.searching || input.isNotBlank(),
+                    enabled = state.searching || (input.isNotBlank() && sites.isNotEmpty()),
                 ) {
                     Icon(
                         if (state.searching) Icons.Filled.Stop else Icons.Filled.Search,
@@ -372,16 +567,17 @@ fun UsernameScreen(
                         onClick = {
                             if (!state.searching) {
                                 selectedCategory = category
-                                foundOnly = false
+                                activeFilter = ResultFilter.ALL
+                                resultFilterQuery = ""
                                 vm.clearResults()
                             }
                         },
                         enabled = !state.searching,
                         label = {
-                            val count = if (category == null) {
-                                sites.size
-                            } else {
-                                sites.count { it.category == category }
+                            val count = when (category) {
+                                null -> sites.size
+                                CATEGORY_POPULAR -> popularCount
+                                else -> sites.count { it.category == category }
                             }
                             Text("${categoryLabel(category)} · $count")
                         },
@@ -393,12 +589,12 @@ fun UsernameScreen(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 16.dp),
+                        .padding(horizontal = 16.dp, vertical = 4.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     LinearProgressIndicator(
-                        progress = state.done.toFloat() / state.total.coerceAtLeast(1),
+                        progress = { state.done.toFloat() / state.total.coerceAtLeast(1) },
                         modifier = Modifier.weight(1f),
                     )
                     Text(
@@ -415,9 +611,18 @@ fun UsernameScreen(
 
             if (!state.searching && state.results.isNotEmpty()) {
                 LazyRow(
-                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
+                    if (unknownCount > 0) {
+                        item {
+                            OutlinedButton(onClick = { vm.retryUnknown() }) {
+                                Icon(Icons.Filled.Refresh, contentDescription = null)
+                                Spacer(Modifier.width(4.dp))
+                                Text(stringResource(R.string.username_retry_unknown, unknownCount))
+                            }
+                        }
+                    }
                     item {
                         Button(onClick = {
                             uiScope.launch {
@@ -431,26 +636,30 @@ fun UsernameScreen(
                             }
                         }) {
                             Icon(Icons.Filled.Image, contentDescription = null)
+                            Spacer(Modifier.width(4.dp))
                             Text(stringResource(R.string.username_poster))
                         }
                     }
                     item {
                         OutlinedButton(onClick = {
+                            val reportCategory = if (state.searchedCategory == CATEGORY_POPULAR) {
+                                "popular"
+                            } else {
+                                state.searchedCategory
+                            }
                             val report = textReport(
                                 state.searchedName,
-                                state.searchedCategory,
+                                reportCategory,
                                 state.results,
                             )
-                            val intent = Intent(Intent.ACTION_SEND).apply {
-                                type = "text/plain"
-                                putExtra(Intent.EXTRA_SUBJECT, "GhostTrack · ${state.searchedName}")
-                                putExtra(Intent.EXTRA_TEXT, report)
-                            }
-                            context.startActivity(
-                                Intent.createChooser(intent, context.getString(R.string.username_share)),
+                            context.shareText(
+                                subject = "GhostTrack · ${state.searchedName}",
+                                text = report,
+                                chooserTitle = context.getString(R.string.username_share),
                             )
                         }) {
                             Icon(Icons.Filled.Share, contentDescription = null)
+                            Spacer(Modifier.width(4.dp))
                             Text(stringResource(R.string.username_share))
                         }
                     }
@@ -459,16 +668,19 @@ fun UsernameScreen(
                             enabled = foundCount > 0,
                             onClick = {
                                 clipboard.setText(AnnotatedString(foundLinks(state.results)))
+                                uiScope.launch { snackbarHostState.showSnackbar(copiedMessage) }
                             },
                         ) {
                             Icon(Icons.Filled.ContentCopy, contentDescription = null)
+                            Spacer(Modifier.width(4.dp))
                             Text(stringResource(R.string.username_copy_found))
                         }
                     }
                     item {
                         TextButton(onClick = {
+                            val safe = UsernamePoster.safeFileName(state.searchedName)
                             pendingExport = csvReport(state.results)
-                            csvLauncher.launch("ghosttrack_${state.searchedName}.csv")
+                            csvLauncher.launch("ghosttrack_${safe}.csv")
                         }) {
                             Icon(Icons.Filled.Download, contentDescription = null)
                             Text("CSV")
@@ -476,12 +688,18 @@ fun UsernameScreen(
                     }
                     item {
                         TextButton(onClick = {
+                            val safe = UsernamePoster.safeFileName(state.searchedName)
+                            val reportCategory = if (state.searchedCategory == CATEGORY_POPULAR) {
+                                "popular"
+                            } else {
+                                state.searchedCategory
+                            }
                             pendingExport = jsonReport(
                                 state.searchedName,
-                                state.searchedCategory,
+                                reportCategory,
                                 state.results,
                             )
-                            jsonLauncher.launch("ghosttrack_${state.searchedName}.json")
+                            jsonLauncher.launch("ghosttrack_${safe}.json")
                         }) {
                             Icon(Icons.Filled.Download, contentDescription = null)
                             Text("JSON")
@@ -491,23 +709,71 @@ fun UsernameScreen(
             }
 
             if (state.results.isNotEmpty()) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 4.dp),
+                LazyRow(
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    FilterChip(
-                        selected = !foundOnly,
-                        onClick = { foundOnly = false },
-                        label = { Text(stringResource(R.string.username_filter_all)) },
-                    )
-                    FilterChip(
-                        selected = foundOnly,
-                        onClick = { foundOnly = true },
-                        label = {
-                            Text(stringResource(R.string.username_filter_found, foundCount))
-                        },
+                    item {
+                        FilterChip(
+                            selected = activeFilter == ResultFilter.ALL,
+                            onClick = { activeFilter = ResultFilter.ALL },
+                            label = { Text("${stringResource(R.string.username_filter_all)} ${state.results.size}") },
+                        )
+                    }
+                    item {
+                        FilterChip(
+                            selected = activeFilter == ResultFilter.FOUND,
+                            onClick = { activeFilter = ResultFilter.FOUND },
+                            label = { Text(stringResource(R.string.username_filter_found, foundCount)) },
+                        )
+                    }
+                    if (unknownCount > 0) {
+                        item {
+                            FilterChip(
+                                selected = activeFilter == ResultFilter.UNKNOWN,
+                                onClick = { activeFilter = ResultFilter.UNKNOWN },
+                                label = { Text(stringResource(R.string.username_filter_unknown, unknownCount)) },
+                            )
+                        }
+                    }
+                    if (notFoundCount > 0) {
+                        item {
+                            FilterChip(
+                                selected = activeFilter == ResultFilter.NOT_FOUND,
+                                onClick = { activeFilter = ResultFilter.NOT_FOUND },
+                                label = { Text(stringResource(R.string.username_filter_not_found, notFoundCount)) },
+                            )
+                        }
+                    }
+                    if (skippedCount > 0) {
+                        item {
+                            FilterChip(
+                                selected = activeFilter == ResultFilter.SKIPPED,
+                                onClick = { activeFilter = ResultFilter.SKIPPED },
+                                label = { Text(stringResource(R.string.username_filter_skipped, skippedCount)) },
+                            )
+                        }
+                    }
+                }
+
+                if (state.results.size > 15) {
+                    OutlinedTextField(
+                        value = resultFilterQuery,
+                        onValueChange = { resultFilterQuery = it },
+                        placeholder = { Text(stringResource(R.string.username_search_filter_hint)) },
+                        singleLine = true,
+                        shape = MaterialTheme.shapes.large,
+                        leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
+                        trailingIcon = if (resultFilterQuery.isNotEmpty()) {
+                            {
+                                IconButton(onClick = { resultFilterQuery = "" }) {
+                                    Icon(Icons.Filled.Clear, contentDescription = stringResource(R.string.clear))
+                                }
+                            }
+                        } else null,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 4.dp),
                     )
                 }
             }

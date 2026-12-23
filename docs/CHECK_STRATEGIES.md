@@ -1,10 +1,13 @@
 # 用户名站点判定策略
 
 原版 GhostTrack 用"HTTP 200 = 存在"一刀切，但实测发现很多站点对不存在的
-用户名并不返回 404。下面是 2026-10-12 逐站点实测后确定的判定策略
-（测试用户名均为随机不存在的 `nosuchuserxyz12345abc`）。
+用户名并不返回 404。下面是早期逐站点实测确定的核心判定策略（测试用户名均为随机不存在的
+`nosuchuserxyz12345abc`）；自 `v1.4.0` 起，应用从
+[`app/src/main/assets/username_sites.json`](../app/src/main/assets/username_sites.json)
+加载 462 条安全站点规则（整合 Sherlock 规则并排除 NSFW 站点），`FALLBACK_USERNAME_SITES`
+仅作兜底使用。
 
-判定结果分三种：`FOUND`（存在）、`NOT_FOUND`（不存在）、`UNKNOWN`（无法判断）。
+判定结果分四种：`FOUND`（存在）、`NOT_FOUND`（不存在）、`UNKNOWN`（无法判断，如 401/403/429、5xx 或网络超时）、`SKIPPED`（用户名格式不符合站点正则或子域名约束）。
 
 | 站点 | 请求 URL | 实测不存在时 | 实测存在时 | 采用策略 |
 |---|---|---|---|---|

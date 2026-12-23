@@ -37,11 +37,22 @@ object UsernameSiteLoader {
         isLenient = false
     }
 
+    @Volatile
+    private var cachedSites: List<UsernameSite>? = null
+
     /** Android entry point. Invalid or unreadable assets return [fallback] as a whole. */
     fun load(
         assets: AssetManager,
         fallback: List<UsernameSite> = FALLBACK_USERNAME_SITES,
     ): List<UsernameSite> = load({ assets.open(USERNAME_SITES_ASSET) }, fallback)
+
+    /** Cached Android entry point to avoid re-parsing the 462-site JSON on every screen/ViewModel. */
+    fun loadCached(assets: AssetManager): List<UsernameSite> {
+        cachedSites?.let { return it }
+        return synchronized(this) {
+            cachedSites ?: load(assets).also { cachedSites = it }
+        }
+    }
 
     /** Stream entry point kept independent of Android resources for local tests. */
     internal fun load(

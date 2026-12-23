@@ -49,4 +49,13 @@ class PhoneLookupTest {
     fun `empty input fails`() {
         assertTrue(PhoneLookup.analyze("   ", "CN").isFailure)
     }
+
+    @Test
+    fun `respects requested locale and formats shareable text report`() {
+        val en = PhoneLookup.analyze("+16502530000", "US", java.util.Locale.ENGLISH).getOrThrow()
+        assertFalse(en.location.contains("未知"))
+        val report = phoneTextReport(en)
+        assertTrue(report.contains("E.164: +16502530000"))
+        assertTrue(report.contains("Region: US"))
+    }
 }

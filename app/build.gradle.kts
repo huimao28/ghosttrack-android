@@ -13,24 +13,20 @@ android {
         applicationId = "com.huimao.ghosttrack"
         minSdk = 26
         targetSdk = 36
-        versionCode = 6
-        versionName = "1.4.0"
-    }
-
-    buildTypes {
-        release {
-            isMinifyEnabled = false
-        }
+        versionCode = 7
+        versionName = "1.5.0"
     }
 
     // 固定签名：与灰猫地图同一把 release key。
     // keystore 与密码走环境变量（CI 从 Secrets 还原），本地没有 keystore 时
     // release 包保持未签名，debug 构建不受影响。
+    val releaseKeystore = file(System.getenv("HUIMAO_KEYSTORE_PATH") ?: "../keystore/release.jks")
+    val hasReleaseKeystore = releaseKeystore.exists()
+
     signingConfigs {
-        create("release") {
-            val ksPath = System.getenv("HUIMAO_KEYSTORE_PATH") ?: "../keystore/release.jks"
-            if (file(ksPath).exists()) {
-                storeFile = file(ksPath)
+        if (hasReleaseKeystore) {
+            create("release") {
+                storeFile = releaseKeystore
                 storePassword = System.getenv("HUIMAO_KEYSTORE_PASSWORD")
                     ?: providers.gradleProperty("HUIMAO_KEYSTORE_PASSWORD").orNull
                 keyAlias = System.getenv("HUIMAO_KEY_ALIAS") ?: "release"
@@ -42,8 +38,16 @@ android {
     }
 
     buildTypes {
-        getByName("release") {
-            signingConfig = signingConfigs.getByName("release")
+        release {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro",
+            )
+            if (hasReleaseKeystore) {
+                signingConfig = signingConfigs.getByName("release")
+            }
         }
     }
     buildFeatures {
@@ -52,6 +56,12 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
+    }
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
     }
 }
 

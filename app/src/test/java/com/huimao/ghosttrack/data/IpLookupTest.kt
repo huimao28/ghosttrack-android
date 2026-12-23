@@ -91,6 +91,30 @@ class IpLookupTest {
         }
     }
 
+    @Test
+    fun `detects IPv4 and IPv6 literals and extracts host from URLs`() {
+        assertTrue(IpLookup.isIpLiteral("8.8.8.8"))
+        assertTrue(IpLookup.isIpLiteral("2001:4860:4860::8888"))
+        assertTrue(IpLookup.isIpLiteral("[2001:4860:4860::8888]"))
+        assertFalse(IpLookup.isIpLiteral("999.1.1.1"))
+        assertFalse(IpLookup.isIpLiteral("github.com"))
+
+        assertEquals("github.com", IpLookup.extractHostOrIp("https://github.com/huimao28/ghosttrack-android"))
+        assertEquals("example.com", IpLookup.extractHostOrIp("example.com:443/path"))
+        assertEquals("8.8.8.8", IpLookup.extractHostOrIp(" 8.8.8.8 "))
+        assertEquals("2001:4860:4860::8888", IpLookup.extractHostOrIp("[2001:4860:4860::8888]"))
+    }
+
+    @Test
+    fun `formats shareable ip text report`() {
+        val info = lookup.parseResponse(SAMPLE_JSON)
+        val report = ipTextReport(info, IpQuality(proxy = false, hosting = true, mobile = false), "dns.google")
+        assertTrue(report.contains("Host: dns.google"))
+        assertTrue(report.contains("IP: 8.8.8.8"))
+        assertTrue(report.contains("ASN: AS15169"))
+        assertTrue(report.contains("Purity (est.): 50/100"))
+    }
+
     companion object {
         // 真实抓取的 https://ipwho.is/8.8.8.8 返回（已精简空白）
         private const val SAMPLE_JSON = """{"ip":"8.8.8.8","success":true,"type":"IPv4","continent":"North America","continent_code":"NA","country":"United States","country_code":"US","region":"California","region_code":"CA","city":"San Jose","latitude":37.3393939,"longitude":-121.8949553,"is_eu":false,"postal":"95025","calling_code":"1","capital":"Washington D.C.","borders":"CA,MX","flag":{"img":"https://cdn.ipwhois.io/flags/us.svg","emoji":"🇺🇸","emoji_unicode":"U+1F1FA U+1F1F8"},"connection":{"asn":15169,"org":"Google LLC","isp":"Google LLC","domain":"google.com"},"timezone":{"id":"America/Los_Angeles","abbr":"PDT","is_dst":true,"offset":-25200,"utc":"-07:00"},"readme":"https://ipwhois.io/docs"}"""

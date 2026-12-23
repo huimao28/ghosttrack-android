@@ -3,52 +3,69 @@ package com.huimao.ghosttrack.ui.ip
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Clear
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.huimao.ghosttrack.R
 import com.huimao.ghosttrack.data.IpLookup
 import com.huimao.ghosttrack.data.IpQuality
 import com.huimao.ghosttrack.data.IpWhoIsResponse
 import com.huimao.ghosttrack.data.NetworkType
+import com.huimao.ghosttrack.data.ipTextReport
 import com.huimao.ghosttrack.ui.components.ErrorCard
 import com.huimao.ghosttrack.ui.components.InfoRow
 import com.huimao.ghosttrack.ui.components.PurityBar
 import com.huimao.ghosttrack.ui.components.SectionCard
 import com.huimao.ghosttrack.ui.components.openUrl
-import kotlinx.coroutines.CoroutineScope
+import com.huimao.ghosttrack.ui.components.shareText
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.cancel
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 sealed interface IpError {
     data object EmptyInput : IpError
+    data class Dns(val raw: String) : IpError
     data class Lookup(val raw: String) : IpError
     data class MyIp(val raw: String) : IpError
 }
@@ -56,6 +73,7 @@ sealed interface IpError {
 @Composable
 private fun IpError.text(): String = when (this) {
     IpError.EmptyInput -> stringResource(R.string.ip_enter_ip)
+    is IpError.Dns -> stringResource(R.string.ip_dns_failed, raw)
     is IpError.Lookup -> stringResource(R.string.ip_lookup_failed, raw)
     is IpError.MyIp -> stringResource(R.string.ip_myip_failed, raw)
 }
@@ -63,6 +81,7 @@ private fun IpError.text(): String = when (this) {
 data class IpUiState(
     val loading: Boolean = false,
     val error: IpError? = null,
+    val resolvedFromHost: String? = null,
     val result: IpWhoIsResponse? = null,
     val quality: IpQuality? = null,
     val qualityLoading: Boolean = false,
@@ -73,18 +92,27 @@ class IpViewModel : ViewModel() {
     var uiState by mutableStateOf(IpUiState())
         private set
 
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val lookup = IpLookup()
+    private var activeJob: Job? = null
 
-    fun query(ipInput: String) {
-        val ip = ipInput.trim()
-        if (ip.isEmpty()) {
+    fun query(rawInput: String) {
+        val trimmed = rawInput.trim()
+        if (trimmed.isEmpty()) {
             uiState = uiState.copy(error = IpError.EmptyInput)
             return
         }
+        activeJob?.cancel()
         uiState = IpUiState(loading = true)
-        scope.launch {
-            val result = withContext(Dispatchers.IO) { lookup.lookup(ip) }
+        activeJob = viewModelScope.launch {
+            val resolvedResult = withContext(Dispatchers.IO) { lookup.resolveTarget(trimmed) }
+            val resolved = resolvedResult.getOrNull()
+            if (resolved == null) {
+                uiState = IpUiState(
+                    error = IpError.Dns(resolvedResult.exceptionOrNull()?.message ?: "?"),
+                )
+                return@launch
+            }
+            val result = withContext(Dispatchers.IO) { lookup.lookup(resolved.ip) }
             val info = result.getOrNull()
             if (info == null) {
                 uiState = IpUiState(
@@ -92,14 +120,19 @@ class IpViewModel : ViewModel() {
                 )
                 return@launch
             }
-            uiState = IpUiState(result = info, qualityLoading = true)
-            loadQuality(info.ip.ifBlank { ip })
+            uiState = IpUiState(
+                resolvedFromHost = resolved.resolvedFromHost,
+                result = info,
+                qualityLoading = true,
+            )
+            loadQuality(info.ip.ifBlank { resolved.ip })
         }
     }
 
     fun queryMyIp() {
+        activeJob?.cancel()
         uiState = IpUiState(loading = true)
-        scope.launch {
+        activeJob = viewModelScope.launch {
             val myIp = withContext(Dispatchers.IO) { lookup.myIp() }
             val ip = myIp.getOrNull()
             if (ip == null) {
@@ -121,20 +154,13 @@ class IpViewModel : ViewModel() {
         }
     }
 
-    private fun loadQuality(ip: String) {
-        scope.launch {
-            val q = withContext(Dispatchers.IO) { lookup.quality(ip) }
-            uiState = uiState.copy(
-                qualityLoading = false,
-                quality = q.getOrNull(),
-                qualityError = q.exceptionOrNull()?.message,
-            )
-        }
-    }
-
-    override fun onCleared() {
-        scope.cancel()
-        super.onCleared()
+    private suspend fun loadQuality(ip: String) {
+        val q = withContext(Dispatchers.IO) { lookup.quality(ip) }
+        uiState = uiState.copy(
+            qualityLoading = false,
+            quality = q.getOrNull(),
+            qualityError = q.exceptionOrNull()?.message,
+        )
     }
 }
 
@@ -142,14 +168,37 @@ class IpViewModel : ViewModel() {
 @Composable
 fun IpScreen(
     modifier: Modifier = Modifier,
+    autoMyIpToken: Int = 0,
+    onConsumeAutoMyIp: () -> Unit = {},
+    pendingQuery: String? = null,
+    onConsumePendingQuery: () -> Unit = {},
     vm: IpViewModel = viewModel(),
 ) {
     var input by rememberSaveable { mutableStateOf("") }
     val state = vm.uiState
     val context = LocalContext.current
+    val keyboard = LocalSoftwareKeyboardController.current
+    val snackbarHostState = remember { SnackbarHostState() }
+    val uiScope = rememberCoroutineScope()
+    val copiedMessage = stringResource(R.string.copied)
+
+    LaunchedEffect(autoMyIpToken) {
+        if (autoMyIpToken > 0) {
+            vm.queryMyIp()
+            onConsumeAutoMyIp()
+        }
+    }
+
+    LaunchedEffect(pendingQuery) {
+        val query = pendingQuery ?: return@LaunchedEffect
+        input = query
+        vm.query(query)
+        onConsumePendingQuery()
+    }
 
     Scaffold(
         topBar = { TopAppBar(title = { Text(stringResource(R.string.ip_title)) }) },
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         modifier = modifier,
     ) { padding ->
         LazyColumn(
@@ -167,18 +216,38 @@ fun IpScreen(
                     placeholder = { Text(stringResource(R.string.ip_placeholder)) },
                     singleLine = true,
                     shape = MaterialTheme.shapes.large,
+                    trailingIcon = if (input.isNotEmpty()) {
+                        {
+                            IconButton(onClick = { input = "" }) {
+                                Icon(Icons.Filled.Clear, contentDescription = stringResource(R.string.clear))
+                            }
+                        }
+                    } else null,
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                    keyboardActions = KeyboardActions(
+                        onSearch = {
+                            keyboard?.hide()
+                            if (!state.loading) vm.query(input)
+                        },
+                    ),
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
             item {
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     Button(
-                        onClick = { vm.query(input) },
+                        onClick = {
+                            keyboard?.hide()
+                            vm.query(input)
+                        },
                         enabled = !state.loading,
                         modifier = Modifier.weight(1f),
                     ) { Text(stringResource(R.string.ip_lookup)) }
                     OutlinedButton(
-                        onClick = { vm.queryMyIp() },
+                        onClick = {
+                            keyboard?.hide()
+                            vm.queryMyIp()
+                        },
                         enabled = !state.loading,
                         modifier = Modifier.weight(1f),
                     ) { Text(stringResource(R.string.ip_my_ip)) }
@@ -191,7 +260,23 @@ fun IpScreen(
                 item { ErrorCard(error.text()) }
             }
             state.result?.let { info ->
-                item { IpResultCard(info) { url -> context.openUrl(url) } }
+                item {
+                    IpResultCard(
+                        info = info,
+                        resolvedFromHost = state.resolvedFromHost,
+                        onOpenUrl = { url -> context.openUrl(url) },
+                        onCopied = {
+                            uiScope.launch { snackbarHostState.showSnackbar(copiedMessage) }
+                        },
+                        onShare = {
+                            context.shareText(
+                                subject = "GhostTrack · ${info.ip}",
+                                text = ipTextReport(info, state.quality, state.resolvedFromHost),
+                                chooserTitle = context.getString(R.string.share_report),
+                            )
+                        },
+                    )
+                }
                 item { IpQualityCard(state) }
             }
         }
@@ -199,12 +284,21 @@ fun IpScreen(
 }
 
 @Composable
-private fun IpResultCard(info: IpWhoIsResponse, onOpenUrl: (String) -> Unit) {
+private fun IpResultCard(
+    info: IpWhoIsResponse,
+    resolvedFromHost: String?,
+    onOpenUrl: (String) -> Unit,
+    onCopied: () -> Unit,
+    onShare: () -> Unit,
+) {
     val unknown = stringResource(R.string.unknown)
     val yes = stringResource(R.string.yes)
     val no = stringResource(R.string.no)
     SectionCard(title = stringResource(R.string.ip_result)) {
-        InfoRow(stringResource(R.string.ip_hint), info.ip, copyable = true)
+        resolvedFromHost?.let { host ->
+            InfoRow(stringResource(R.string.ip_resolved_host), host, copyable = true, onCopied = onCopied)
+        }
+        InfoRow("IP", info.ip, copyable = true, onCopied = onCopied)
         if (info.type.isNotBlank()) InfoRow(stringResource(R.string.ip_type), info.type)
 
         val country = buildString {
@@ -226,7 +320,7 @@ private fun IpResultCard(info: IpWhoIsResponse, onOpenUrl: (String) -> Unit) {
         info.borders?.ifBlank { null }?.let { InfoRow(stringResource(R.string.ip_borders), it) }
 
         info.connection?.let { conn ->
-            conn.asn?.let { InfoRow("ASN", "AS$it") }
+            conn.asn?.let { InfoRow("ASN", "AS$it", copyable = true, onCopied = onCopied) }
             conn.org?.ifBlank { null }?.let { InfoRow(stringResource(R.string.ip_org), it) }
             conn.isp?.ifBlank { null }?.let { InfoRow(stringResource(R.string.ip_isp), it) }
             conn.domain?.ifBlank { null }?.let { InfoRow(stringResource(R.string.ip_domain), it) }
@@ -245,13 +339,29 @@ private fun IpResultCard(info: IpWhoIsResponse, onOpenUrl: (String) -> Unit) {
         val lat = info.latitude
         val lon = info.longitude
         if (lat != null && lon != null) {
-            InfoRow(stringResource(R.string.ip_latlon), "$lat, $lon")
-            FilledTonalButton(
-                onClick = { onOpenUrl("https://www.google.com/maps/@$lat,$lon,8z") },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 8.dp),
-            ) { Text(stringResource(R.string.ip_open_map)) }
+            InfoRow(stringResource(R.string.ip_latlon), "$lat, $lon", copyable = true, onCopied = onCopied)
+        }
+
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 8.dp),
+        ) {
+            if (lat != null && lon != null) {
+                FilledTonalButton(
+                    onClick = { onOpenUrl("https://www.google.com/maps/@$lat,$lon,8z") },
+                    modifier = Modifier.weight(1f),
+                ) { Text(stringResource(R.string.ip_open_map)) }
+            }
+            OutlinedButton(
+                onClick = onShare,
+                modifier = Modifier.weight(1f),
+            ) {
+                Icon(Icons.Filled.Share, contentDescription = null)
+                Spacer(Modifier.width(6.dp))
+                Text(stringResource(R.string.share_report))
+            }
         }
     }
 }

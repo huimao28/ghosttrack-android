@@ -218,6 +218,75 @@ class UsernameLookupTest {
         assertParseFails(emptyMarkers)
     }
 
+    @Test
+    fun `server 5xx errors evaluate as unknown instead of not found`() {
+        assertEquals(CheckStatus.UNKNOWN, evaluate(statusSite, 500, "https://example.com/u", null))
+        assertEquals(CheckStatus.UNKNOWN, evaluate(statusSite, 502, "https://example.com/u", null))
+        assertEquals(CheckStatus.UNKNOWN, evaluate(statusSite, 503, "https://example.com/u", null))
+        val respSite = statusSite.copy(strategy = CheckStrategy.ResponseStatus)
+        assertEquals(CheckStatus.UNKNOWN, evaluate(respSite, 503, "https://example.com/u", null))
+    }
+
+    @Test
+    fun `buildTargetUrl encodes path and query safely while preserving subdomains`() {
+        assertEquals(
+            "https://example.com/users/john%20doe%2Fadmin",
+            buildTargetUrl("https://example.com/users/{}", "john doe/admin"),
+        )
+        assertEquals(
+            "https://example.com/search?u=john+doe%26a%3D1",
+            buildTargetUrl("https://example.com/search?u={}", "john doe&a=1"),
+        )
+        assertEquals(
+            "https://alice-1.itch.io",
+            buildTargetUrl("https://{}.itch.io", "alice-1"),
+        )
+        assertTrue(isHostTemplateCompatible("https://{}.itch.io", "alice-1"))
+        assertEquals(false, isHostTemplateCompatible("https://{}.itch.io", "bad user/name"))
+    }
+
+    @Test
+    fun `escapeJsonValue escapes quotes and backslashes`() {
+        assertEquals("a\\\"b\\\\c\\nd", escapeJsonValue("a\"b\\c\nd"))
+    }
+
+    @Test
+    fun `readBoundedBody caps memory usage on oversized responses`() {
+        val huge = "x".repeat(50_000)
+        val body = okhttp3.ResponseBody.Companion.run { huge.toResponseBody(null) }
+        val bounded = readBoundedBody(body, maxBytes = 1024L)
+        assertEquals(1024, bounded?.length)
+    }
+
+    @Test
+    fun `popular site preset matches bundled catalogue`() {
+        val asset = File("src/main/assets/username_sites.json").readText()
+        val parsed = UsernameSiteLoader.parse(asset)
+        val matched = parsed.count { it.name in POPULAR_SITE_NAMES }
+        assertTrue("Expected at least 30 popular sites in catalogue, found $matched", matched >= 30)
+    }
+
+    @Test
+    fun `checkOne preserves per-site custom User-Agent header`() {
+        var seenUa: String? = null
+        val customClient = okhttp3.OkHttpClient.Builder()
+            .addInterceptor { chain ->
+                seenUa = chain.request().header("User-Agent")
+                okhttp3.Response.Builder()
+                    .request(chain.request())
+                    .protocol(okhttp3.Protocol.HTTP_1_1)
+                    .code(200)
+                    .message("OK")
+                    .body(okhttp3.ResponseBody.Companion.run { "ok".toResponseBody(null) })
+                    .build()
+            }
+            .build()
+        val site = statusSite.copy(headers = mapOf("User-Agent" to "CustomDesktopUA/1.0"))
+        val result = UsernameChecker(client = customClient).checkOne(site, "alice")
+        assertEquals(CheckStatus.FOUND, result.status)
+        assertEquals("CustomDesktopUA/1.0", seenUa)
+    }
+
     private fun assertParseFails(content: String) {
         try {
             UsernameSiteLoader.parse(content)

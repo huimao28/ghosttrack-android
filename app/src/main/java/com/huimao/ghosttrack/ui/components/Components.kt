@@ -3,6 +3,8 @@ package com.huimao.ghosttrack.ui.components
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
+import android.widget.Toast
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
@@ -17,8 +19,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ContentCopy
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -32,19 +34,22 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
 import com.huimao.ghosttrack.R
 
-/** 通用信息行：左标签右值，可选一键复制。 */
+/** 通用信息行：左标签右值，可选一键复制并给出提示。 */
 @Composable
 fun InfoRow(
     label: String,
     value: String,
     copyable: Boolean = false,
+    onCopied: (() -> Unit)? = null,
 ) {
     val clipboard = LocalClipboardManager.current
+    val context = LocalContext.current
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -66,7 +71,14 @@ fun InfoRow(
         )
         if (copyable) {
             IconButton(
-                onClick = { clipboard.setText(AnnotatedString(value)) },
+                onClick = {
+                    clipboard.setText(AnnotatedString(value))
+                    if (onCopied != null) {
+                        onCopied()
+                    } else if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+                        Toast.makeText(context, R.string.copied, Toast.LENGTH_SHORT).show()
+                    }
+                },
                 modifier = Modifier.size(48.dp),
             ) {
                 Icon(
@@ -131,6 +143,20 @@ fun Context.openUrl(url: String) {
         startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
     } catch (_: Exception) {
         // 没有可用浏览器时静默忽略
+    }
+}
+
+/** 调用系统分享纯文本报告。 */
+fun Context.shareText(subject: String, text: String, chooserTitle: String) {
+    try {
+        val intent = Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(Intent.EXTRA_SUBJECT, subject)
+            putExtra(Intent.EXTRA_TEXT, text)
+        }
+        startActivity(Intent.createChooser(intent, chooserTitle))
+    } catch (_: Exception) {
+        // 无可用分享目标时静默忽略
     }
 }
 

@@ -30,7 +30,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
@@ -42,6 +46,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.huimao.ghosttrack.R
 import com.huimao.ghosttrack.data.username.UsernameSiteLoader
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 private data class Feature(
     val title: String,
@@ -66,13 +72,17 @@ private val UsernameIconColor = Color(0xFF8B2C00)
 @Composable
 fun HomeScreen(
     onOpenIp: () -> Unit,
+    onOpenMyIp: () -> Unit,
     onOpenPhone: () -> Unit,
     onOpenUsername: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
-    val usernameSiteCount = remember(context) {
-        UsernameSiteLoader.load(context.assets).size
+    var usernameSiteCount by remember { mutableIntStateOf(462) }
+    LaunchedEffect(context) {
+        usernameSiteCount = withContext(Dispatchers.IO) {
+            UsernameSiteLoader.loadCached(context.assets).size
+        }
     }
     val features = listOf(
         Feature(
@@ -89,7 +99,7 @@ fun HomeScreen(
             Icons.Filled.Public,
             MyIpIconContainer,
             MyIpIconColor,
-            onOpenIp,
+            onOpenMyIp,
         ),
         Feature(
             stringResource(R.string.feat_phone_title),

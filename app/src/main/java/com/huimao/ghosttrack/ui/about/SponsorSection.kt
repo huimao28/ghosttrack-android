@@ -9,7 +9,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.OpenInNew
+import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
@@ -82,7 +82,7 @@ fun SponsorSection() {
             Row(modifier = Modifier.weight(1f)) {
                 Text(stringResource(R.string.sponsor_web))
             }
-            Icon(Icons.Filled.OpenInNew, contentDescription = null)
+            Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = null)
         }
         Text(
             text = stringResource(R.string.sponsor_web_desc),

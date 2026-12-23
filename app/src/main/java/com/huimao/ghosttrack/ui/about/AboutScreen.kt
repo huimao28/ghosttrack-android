@@ -1,6 +1,5 @@
 package com.huimao.ghosttrack.ui.about
 
-import android.app.Activity
 import android.os.Build
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -14,8 +13,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.OpenInNew
+import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -38,6 +39,7 @@ import com.huimao.ghosttrack.R
 import com.huimao.ghosttrack.ui.components.InfoRow
 import com.huimao.ghosttrack.ui.components.SectionCard
 import com.huimao.ghosttrack.ui.components.openUrl
+import com.huimao.ghosttrack.ui.theme.ThemeMode
 
 private const val URL_RELEASES = "https://github.com/huimao28/ghosttrack-android/releases"
 private const val URL_REPO = "https://github.com/huimao28/ghosttrack-android"
@@ -58,6 +60,8 @@ private val CREDITS = listOf(
 fun AboutScreen(
     dynamicColor: Boolean,
     onDynamicColorChange: (Boolean) -> Unit,
+    themeMode: ThemeMode,
+    onThemeModeChange: (ThemeMode) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -112,6 +116,29 @@ fun AboutScreen(
             item {
                 val supported = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
                 SectionCard(title = stringResource(R.string.about_appearance)) {
+                    Text(
+                        text = stringResource(R.string.about_theme_mode),
+                        style = MaterialTheme.typography.bodyLarge,
+                    )
+                    Spacer(Modifier.height(6.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        val themeOptions = listOf(
+                            ThemeMode.SYSTEM to R.string.theme_system,
+                            ThemeMode.LIGHT to R.string.theme_light,
+                            ThemeMode.DARK to R.string.theme_dark,
+                        )
+                        themeOptions.forEach { (mode, labelRes) ->
+                            FilterChip(
+                                selected = themeMode == mode,
+                                onClick = { onThemeModeChange(mode) },
+                                label = { Text(stringResource(labelRes)) },
+                            )
+                        }
+                    }
+                    HorizontalDivider(modifier = Modifier.padding(vertical = 10.dp))
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -158,7 +185,6 @@ fun AboutScreen(
                                 .clickable {
                                     lang = value
                                     LanguageSetting.apply(context, value)
-                                    (context as? Activity)?.recreate()
                                 }
                                 .padding(vertical = 4.dp),
                         ) {
@@ -167,7 +193,6 @@ fun AboutScreen(
                                 onClick = {
                                     lang = value
                                     LanguageSetting.apply(context, value)
-                                    (context as? Activity)?.recreate()
                                 },
                             )
                             Text(
@@ -246,6 +271,6 @@ private fun LinkButton(label: String, onClick: () -> Unit) {
             .padding(vertical = 4.dp),
     ) {
         Text(label, modifier = Modifier.weight(1f))
-        Icon(Icons.Filled.OpenInNew, contentDescription = null)
+        Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = null)
     }
 }

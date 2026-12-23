@@ -10,15 +10,15 @@
 
 | 功能 | 说明 | 数据源 |
 |---|---|---|
-| IP 追踪 | 查询任意 IP 的归属地、运营商、ASN、时区 | [ipwho.is](https://ipwho.is)（免费，无需 key） |
-| IP 质量检测 | 机房 / 代理 / 移动网络标记、原生 IP 与纯净度估算 | [ip-api.com](https://ip-api.com)（免费，无需 key；仅支持 HTTP） |
+| IP 追踪 | 查询任意 IP 或域名的归属地、运营商、ASN、时区 | [ipwho.is](https://ipwho.is)（免费，无需 key） |
+| IP 质量检测 | 机房 / 代理 / 移动网络标记、原生 IP 与纯净度估算 | [ip-api.com](https://ip-api.com)（免费，无需 key；仅对该域名放行 HTTP） |
 | 本机 IP | 一键查看当前出口 IP 并解析归属 | [ipify](https://www.ipify.org) + ipwho.is |
 | 号码解析 | 号码有效性、类型、运营商、归属地、各种格式 | Google libphonenumber（纯离线） |
-| 用户名搜索 | 在 15 个站点并发搜索用户名是否存在 | 各站点公开个人主页 |
+| 用户名搜索 | 在 462 个安全站点并发搜索（支持精选常用、分类预览、结果筛选、重试未知、海报与 CSV/JSON 导出） | 各站点公开个人主页（基于 Sherlock 规则） |
 
-用户名搜索的判定策略是逐站点实测得出的（很多站点对不存在的用户名不返回 404，
+用户名搜索的判定策略结合了实测规则与 Sherlock 公开规则（已排除 NSFW 站点，很多站点对不存在的用户名不返回 404，
 而是返回 200 或跳转到登录页），详见 [docs/CHECK_STRATEGIES.md](docs/CHECK_STRATEGIES.md)。
-结果分三种：存在 / 不存在 / 未知（被站点反爬拦截时显示"未知"，可点进链接手动确认）。
+结果分四种：存在 / 不存在 / 未知（超时或被站点反爬拦截时显示"未知"，支持重试或点进链接手动确认）/ 已跳过（用户名格式不适用于该站点）。
 
 ## 构建
 
@@ -33,9 +33,9 @@ Artifacts 里下载 `app-debug`）。
 
 ## 技术栈
 
-- Kotlin + Jetpack Compose（Material 3，Android 12+ 动态取色）
+- Kotlin + Jetpack Compose（Material 3，Android 12+ 动态取色，支持浅色 / 深色 / 跟随系统）
 - OkHttp（网络）、kotlinx.serialization（JSON）、libphonenumber（号码解析）
-- 单 `:app` 模块；ViewModel 自带协程作用域，无额外架构依赖
+- 单 `:app` 模块；ViewModel 使用 `viewModelScope`，无额外架构依赖
 
 ## 注意事项
 
@@ -51,17 +51,17 @@ GhostTrack（以下简称"本应用"）尊重并保护用户隐私。
 
 - 本应用本身不收集、不存储、不分享任何个人数据；不含账号系统、统计分析与广告。
 - 以下功能需要联网，相关请求由第三方服务处理：
-  - IP 追踪：你输入的 IP 地址会发送给 ipwho.is 以查询归属信息；
+  - IP 追踪：你输入的 IP 地址（或域名经本机 DNS 解析得到的 IP）会发送给 ipwho.is 以查询归属信息；
   - 本机 IP：通过 ipify 获取出口 IP（ipify 会看到你的 IP，这是该功能的技术原理）；
-  - IP 质量检测：查询的 IP 地址会发送给 ip-api.com；
-  - 用户名搜索：输入的用户名会作为网址的一部分，向 15 个公开网站发起请求；
+  - IP 质量检测：查询的 IP 地址会发送给 ip-api.com（仅对该域名放行明文 HTTP，其余请求均强制 HTTPS）；
+  - 用户名搜索：输入的用户名会作为网址或探测请求的一部分，向所选公开站点（全量最多 462 个安全站点）发起请求；
   - "在地图中打开"与相关链接：跳转到外部应用或浏览器处理。
-- 号码解析为纯离线功能，不联网。
-- 本应用仅在本地保存语言偏好设置，不上传。
+- 号码解析、结果海报生成与 CSV/JSON 报告导出均为纯本地功能，不上传数据。
+- 本应用仅在本地保存外观主题与语言偏好设置，不上传。
 
 **第三方服务**
 
-上述第三方服务（ipwho.is、ipify、ip-api.com）的隐私政策请参阅其各自官网。
+上述第三方服务（ipwho.is、ipify、ip-api.com 及所查询的公开网站）的隐私政策请参阅其各自官网。
 
 **联系方式**
 
@@ -77,17 +77,17 @@ GhostTrack ("the app") respects and protects your privacy.
 
 - The app itself does not collect, store, or share any personal data. No accounts, analytics, or ads.
 - The following features require internet access; requests are handled by third-party services:
-  - IP Tracker: the IP address you enter is sent to ipwho.is for geolocation lookup;
+  - IP Tracker: the IP address you enter (or the IP resolved locally via DNS from a domain) is sent to ipwho.is for geolocation lookup;
   - My IP: your public IP is obtained via ipify (ipify sees your IP — that is how the feature works);
-  - IP Quality: the queried IP address is sent to ip-api.com;
-  - Username Search: the username you enter is sent as part of URLs to 15 public websites;
+  - IP Quality: the queried IP address is sent to ip-api.com (cleartext HTTP is permitted solely for `ip-api.com`; all other traffic enforces HTTPS);
+  - Username Search: the username you enter is sent as part of profile/probe requests to the selected public websites (up to 462 safe sites);
   - "Open in Maps" and external links: handled by external apps or the browser.
-- Phone Lookup works fully offline.
-- The app only stores your language preference locally; nothing is uploaded.
+- Phone Lookup, result poster generation, and CSV/JSON report exports run completely locally without uploading data.
+- The app only stores your theme and language preferences locally; nothing is uploaded.
 
 **Third-party services**
 
-Please refer to the respective privacy policies of ipwho.is, ipify, and ip-api.com.
+Please refer to the respective privacy policies of ipwho.is, ipify, ip-api.com, and the queried public websites.
 
 **Contact**
 

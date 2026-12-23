@@ -22,13 +22,15 @@
 
     <!-- IP Tracker -->
     <string name="ip_title">IP Tracker</string>
-    <string name="ip_hint">IP address</string>
-    <string name="ip_placeholder">e.g. 8.8.8.8 (IPv4/IPv6)</string>
+    <string name="ip_hint">IP address or domain</string>
+    <string name="ip_placeholder">e.g. 8.8.8.8 or github.com</string>
     <string name="ip_lookup">Look up</string>
     <string name="ip_my_ip">My IP</string>
-    <string name="ip_enter_ip">Please enter an IP address</string>
+    <string name="ip_enter_ip">Please enter an IP address or domain</string>
     <string name="ip_lookup_failed">Lookup failed: %1$s</string>
+    <string name="ip_dns_failed">DNS lookup failed: %1$s</string>
     <string name="ip_myip_failed">Failed to get your IP: %1$s</string>
+    <string name="ip_resolved_host">Resolved host</string>
     <string name="ip_result">Result</string>
     <string name="ip_type">Type</string>
     <string name="ip_country">Country</string>
@@ -50,6 +52,12 @@
     <string name="ip_latlon">Coordinates</string>
     <string name="ip_open_map">Open in Maps</string>
     <string name="copy">Copy</string>
+    <string name="copied">Copied to clipboard</string>
+    <string name="clear">Clear</string>
+    <string name="close">Close</string>
+    <string name="share_report">Share report</string>
+    <string name="export_success">Exported successfully</string>
+    <string name="export_failed">Export failed: %1$s</string>
     <string name="ip_quality_title">IP Quality</string>
     <string name="ip_network_type">Network type</string>
     <string name="ip_net_datacenter">Datacenter</string>
@@ -131,6 +139,11 @@
     <string name="username_stop">Stop</string>
     <string name="username_filter_all">All</string>
     <string name="username_filter_found">Found %1$d</string>
+    <string name="username_filter_unknown">Unknown %1$d</string>
+    <string name="username_filter_not_found">Not found %1$d</string>
+    <string name="username_filter_skipped">Skipped %1$d</string>
+    <string name="username_retry_unknown">Retry unknown (%1$d)</string>
+    <string name="username_search_filter_hint">Filter sites in results…</string>
     <string name="username_share">Share report</string>
     <string name="username_poster">Result poster</string>
     <string name="username_poster_preview">Poster preview</string>
@@ -147,6 +160,7 @@
     <string name="poster_full_report">Full report covers %1$d safe sites</string>
     <string name="username_copy_found">Copy found links</string>
     <string name="username_category_all">All sites</string>
+    <string name="username_category_popular">Popular</string>
     <string name="username_category_social">Social</string>
     <string name="username_category_developer">Developer</string>
     <string name="username_category_video">Video</string>
@@ -180,6 +194,10 @@
     <string name="about_desc">An OSINT toolkit with Material You design: IP tracking, phone lookup and username search.</string>
     <string name="version">Version %1$s</string>
     <string name="about_appearance">Appearance</string>
+    <string name="about_theme_mode">Theme mode</string>
+    <string name="theme_system">Follow system</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
     <string name="about_dynamic_color">Monet dynamic color</string>
     <string name="about_dynamic_color_desc">Use wallpaper colors; turn off to use GhostTrack colors</string>
     <string name="about_dynamic_color_unavailable">Requires Android 12 or later</string>

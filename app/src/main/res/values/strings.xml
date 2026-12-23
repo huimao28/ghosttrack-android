@@ -22,13 +22,15 @@
 
     <!-- IP 追踪 -->
     <string name="ip_title">IP 追踪</string>
-    <string name="ip_hint">IP 地址</string>
-    <string name="ip_placeholder">如 8.8.8.8，支持 IPv4 / IPv6</string>
+    <string name="ip_hint">IP 地址或域名</string>
+    <string name="ip_placeholder">如 8.8.8.8 或 github.com</string>
     <string name="ip_lookup">查询</string>
     <string name="ip_my_ip">查本机 IP</string>
-    <string name="ip_enter_ip">请输入 IP 地址</string>
+    <string name="ip_enter_ip">请输入 IP 地址或域名</string>
     <string name="ip_lookup_failed">查询失败：%1$s</string>
+    <string name="ip_dns_failed">域名解析失败：%1$s</string>
     <string name="ip_myip_failed">获取本机 IP 失败：%1$s</string>
+    <string name="ip_resolved_host">解析域名</string>
     <string name="ip_result">查询结果</string>
     <string name="ip_type">类型</string>
     <string name="ip_country">国家</string>
@@ -50,6 +52,12 @@
     <string name="ip_latlon">经纬度</string>
     <string name="ip_open_map">在地图中打开</string>
     <string name="copy">复制</string>
+    <string name="copied">已复制到剪贴板</string>
+    <string name="clear">清空</string>
+    <string name="close">关闭</string>
+    <string name="share_report">分享报告</string>
+    <string name="export_success">导出成功</string>
+    <string name="export_failed">导出失败：%1$s</string>
     <string name="ip_quality_title">IP 质量检测</string>
     <string name="ip_network_type">网络类型</string>
     <string name="ip_net_datacenter">机房 / 数据中心</string>
@@ -131,6 +139,11 @@
     <string name="username_stop">停止</string>
     <string name="username_filter_all">全部</string>
     <string name="username_filter_found">已找到 %1$d</string>
+    <string name="username_filter_unknown">未知 %1$d</string>
+    <string name="username_filter_not_found">不存在 %1$d</string>
+    <string name="username_filter_skipped">已跳过 %1$d</string>
+    <string name="username_retry_unknown">重试未知 (%1$d)</string>
+    <string name="username_search_filter_hint">在结果中筛选站点…</string>
     <string name="username_share">分享报告</string>
     <string name="username_poster">结果海报</string>
     <string name="username_poster_preview">海报预览</string>
@@ -147,6 +160,7 @@
     <string name="poster_full_report">完整报告包含 %1$d 个安全站点</string>
     <string name="username_copy_found">复制命中链接</string>
     <string name="username_category_all">全部站点</string>
+    <string name="username_category_popular">精选常用</string>
     <string name="username_category_social">社交</string>
     <string name="username_category_developer">开发者</string>
     <string name="username_category_video">视频</string>
@@ -180,6 +194,10 @@
     <string name="about_desc">基于 Material You 的 OSINT 小工具：IP 追踪、号码解析与用户名搜索。</string>
     <string name="version">版本 %1$s</string>
     <string name="about_appearance">外观</string>
+    <string name="about_theme_mode">主题模式</string>
+    <string name="theme_system">跟随系统</string>
+    <string name="theme_light">浅色</string>
+    <string name="theme_dark">深色</string>
     <string name="about_dynamic_color">莫奈动态取色</string>
     <string name="about_dynamic_color_desc">跟随系统壁纸配色，关闭后使用 GhostTrack 品牌色</string>
     <string name="about_dynamic_color_unavailable">需要 Android 12 或更高版本</string>

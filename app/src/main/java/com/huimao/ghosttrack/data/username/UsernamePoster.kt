@@ -21,8 +21,12 @@ object UsernamePoster {
     private const val HEIGHT = 1440
     private const val MARGIN = 76f
     private val preferredSites = listOf(
-        "GitHub", "Instagram", "X", "YouTube", "TikTok", "Facebook", "Reddit", "Telegram",
+        "GitHub", "Instagram", "Twitter", "X", "YouTube", "TikTok",
+        "Reddit", "Telegram", "Discord", "LinkedIn", "GitLab", "Twitch",
     )
+
+    fun safeFileName(username: String): String =
+        username.trim().replace(Regex("[^A-Za-z0-9._-]"), "_").ifBlank { "report" }.take(48)
 
     fun create(context: Context, username: String, results: List<SiteResult>): PosterArtifact {
         val bitmap = Bitmap.createBitmap(WIDTH, HEIGHT, Bitmap.Config.ARGB_8888)
@@ -40,7 +44,8 @@ object UsernamePoster {
 
         card(canvas, paint, 56f, 321f, 1024f, 488f, 38f, Color.rgb(239, 246, 249))
         text(canvas, paint, context.getString(R.string.poster_target), 90f, 383f, 21f, Color.rgb(77, 96, 106))
-        text(canvas, paint, username.take(28), 90f, 452f, 56f, Color.rgb(15, 44, 57), true)
+        val targetDisplay = if (username.length > 24) "${username.take(23)}…" else username
+        text(canvas, paint, targetDisplay, 90f, 452f, 52f, Color.rgb(15, 44, 57), true)
         val found = results.filter { it.status == CheckStatus.FOUND }
         pill(canvas, paint, 748f, 365f, 978f, 441f, Color.rgb(213, 238, 229))
         text(canvas, paint, context.getString(R.string.poster_found_count, found.size), 863f, 415f, 25f, Color.rgb(18, 101, 66), true, Paint.Align.CENTER)
@@ -77,7 +82,12 @@ object UsernamePoster {
         text(canvas, paint, generated, 992f, 1352f, 17f, Color.rgb(117, 150, 163), align = Paint.Align.RIGHT)
 
         val directory = File(context.cacheDir, "posters").apply { mkdirs() }
-        val file = File(directory, "ghosttrack_${username.safeName()}.png")
+        // 清理旧的缓存海报，仅保留最近几个，避免长期累积占用存储
+        directory.listFiles()
+            ?.sortedByDescending { it.lastModified() }
+            ?.drop(3)
+            ?.forEach { it.delete() }
+        val file = File(directory, "ghosttrack_${safeFileName(username)}.png")
         FileOutputStream(file).use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
         val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
         return PosterArtifact(bitmap, file, uri)
@@ -117,7 +127,6 @@ object UsernamePoster {
     private fun text(c: Canvas, p: Paint, value: String, x: Float, y: Float, size: Float, color: Int, bold: Boolean = false, align: Paint.Align = Paint.Align.LEFT) {
         p.color = color; p.textSize = size; p.textAlign = align; p.typeface = Typeface.create(Typeface.DEFAULT, if (bold) Typeface.BOLD else Typeface.NORMAL); c.drawText(value, x, y, p)
     }
-    private fun String.safeName() = replace(Regex("[^A-Za-z0-9._-]"), "_").take(48)
     private fun categoryName(context: Context, category: String): String = when (category) {
         "developer" -> context.getString(R.string.username_category_developer); "social" -> context.getString(R.string.username_category_social)
         "video" -> context.getString(R.string.username_category_video); "messaging" -> context.getString(R.string.username_category_messaging)

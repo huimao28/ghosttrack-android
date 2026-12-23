@@ -34,12 +34,17 @@ object PhoneLookup {
     private val util: PhoneNumberUtil = PhoneNumberUtil.getInstance()
 
     /**
-     * 解析号码。[defaultRegion] 为无国家码时的默认归属地（如 "CN"）。
+     * 解析号码。[defaultRegion] 为无国家码时的默认归属地（如 "CN"），
+     * [locale] 决定运营商与归属地的展示语言，缺失时回退英文。
      * 解析失败时 Result 携带异常。
      */
-    fun analyze(raw: String, defaultRegion: String): Result<PhoneInfo> = runCatching {
+    fun analyze(
+        raw: String,
+        defaultRegion: String,
+        locale: Locale = Locale.getDefault(),
+    ): Result<PhoneInfo> = runCatching {
         val number: Phonenumber.PhoneNumber = try {
-            util.parse(raw.trim(), defaultRegion.uppercase())
+            util.parse(raw.trim(), defaultRegion.uppercase(Locale.ROOT))
         } catch (e: NumberParseException) {
             throw IllegalArgumentException("unparsable:${e.errorType}")
         }
@@ -48,18 +53,19 @@ object PhoneLookup {
         val geocoder = PhoneNumberOfflineGeocoder.getInstance()
         val tzMapper = PhoneNumberToTimeZonesMapper.getInstance()
 
-        val carrier = carrierMapper.getNameForNumber(number, Locale.ENGLISH).orEmpty()
-        val locationZh = geocoder.getDescriptionForNumber(number, Locale.CHINESE)
-        val locationEn = geocoder.getDescriptionForNumber(number, Locale.ENGLISH)
+        val carrier = carrierMapper.getNameForNumber(number, locale).orEmpty()
+            .ifBlank { carrierMapper.getNameForNumber(number, Locale.ENGLISH).orEmpty() }
+        val location = geocoder.getDescriptionForNumber(number, locale).orEmpty()
+            .ifBlank { geocoder.getDescriptionForNumber(number, Locale.ENGLISH).orEmpty() }
 
         PhoneInfo(
             input = raw.trim(),
             valid = util.isValidNumber(number),
             possible = util.isPossibleNumber(number),
             typeKey = typeKey(util.getNumberType(number)),
-            carrier = carrier.ifBlank { "未知" },
-            regionCode = util.getRegionCodeForNumber(number) ?: "未知",
-            location = locationZh.ifBlank { locationEn }.ifBlank { "未知" },
+            carrier = carrier,
+            regionCode = util.getRegionCodeForNumber(number).orEmpty(),
+            location = location,
             timezones = tzMapper.getTimeZonesForNumber(number)?.toList().orEmpty(),
             e164 = util.format(number, PhoneNumberUtil.PhoneNumberFormat.E164),
             international = util.format(number, PhoneNumberUtil.PhoneNumberFormat.INTERNATIONAL),
@@ -84,3 +90,17 @@ object PhoneLookup {
         else -> "unknown"
     }
 }
+
+fun phoneTextReport(info: PhoneInfo): String = buildString {
+    appendLine("GhostTrack phone report")
+    appendLine("Input: ${info.input}")
+    appendLine("Valid: ${info.valid}")
+    appendLine("Type: ${info.typeKey}")
+    if (info.carrier.isNotBlank()) appendLine("Carrier: ${info.carrier}")
+    if (info.location.isNotBlank()) appendLine("Location: ${info.location}")
+    if (info.regionCode.isNotBlank()) appendLine("Region: ${info.regionCode}")
+    if (info.timezones.isNotEmpty()) appendLine("Timezones: ${info.timezones.joinToString(", ")}")
+    appendLine("E.164: ${info.e164}")
+    appendLine("International: ${info.international}")
+    appendLine("National: ${info.national}")
+}.trimEnd()
